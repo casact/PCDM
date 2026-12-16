@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@xyflow/react/dist/style.css";
 import "./style.css";
+import { useSubjectNavigation } from "./subjectNavigation";
 import { Diagram } from "./Diagram";
 import { RelatedAreas } from "./RelatedAreas";
 import { ConceptMap } from "./ConceptMap";
@@ -31,20 +32,9 @@ function FieldRelationship({ edge, schema, pages, onClose }: {
   </>;
 }
 
-interface Props {
-  schema: Schema;
-  domain: string;
-  pages: Pages;
-  entries: Record<string, string>;
-}
-
-function Explorer({ schema, domain, pages, entries }: Props) {
-  const { tables, start } = schema.domains[domain];
-  const readHash = () => {
-    const hash = location.hash.slice(1);
-    return tables.includes(hash) ? hash : start;
-  };
-  const [selected, setSelected] = useState(readHash);
+function Explorer({ schema, host }: { schema: Schema; host: HTMLElement }) {
+  const { domain, pages, entries, selected, navigate, onClick } = useSubjectNavigation(schema, host);
+  const { tables } = schema.domains[domain];
   const [selectedEdge, selectEdge] = useState<string>();
   const [view, setView] = useState<"Fields" | "SQL">("Fields");
   const [revision, setRevision] = useState(0);
@@ -54,12 +44,9 @@ function Explorer({ schema, domain, pages, entries }: Props) {
   const details = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const change = () => setSelected(readHash());
     const resize = () => setFullscreen(document.fullscreenElement === container.current);
-    window.addEventListener("hashchange", change);
     document.addEventListener("fullscreenchange", resize);
     return () => {
-      window.removeEventListener("hashchange", change);
       document.removeEventListener("fullscreenchange", resize);
     };
   }, []);
@@ -82,11 +69,11 @@ function Explorer({ schema, domain, pages, entries }: Props) {
   }
 
   return (
-    <div className="pcdm-explorer pcdm-tables" ref={container}>
+    <div className="pcdm-explorer pcdm-tables" ref={container} onClick={onClick}>
       <div className="pcdm-toolbar">
         <RelatedAreas key={selected} schema={schema} pages={pages} graph={graph} selected={selected} />
         <label>Table
-          <select value={selected} onChange={(event) => { location.hash = event.target.value; }}>
+          <select value={selected} onChange={(event) => { navigate("#" + event.target.value); }}>
             {tables.map((id) => <option key={id}>{id}</option>)}
           </select>
         </label>
@@ -104,6 +91,7 @@ function Explorer({ schema, domain, pages, entries }: Props) {
       <div className="pcdm-body">
         <div className="pcdm-canvas">
           <Diagram key={revision + ":" + showAll} schema={schema} pages={pages}
+            navigate={navigate}
             selectedEdge={selectedEdge} onSelectEdge={selectEdge}
             selected={selected} showAll={showAll} graph={graph} />
         </div>
@@ -158,11 +146,10 @@ async function mount() {
   if (!response.ok) throw new Error(response.statusText);
   const schema: Schema = await response.json();
   document.querySelectorAll<HTMLElement>(".pcdm-diagram").forEach((container) => {
-    const { domain, pages, entries, model } = container.dataset;
-    const props = { schema, pages: JSON.parse(pages!), entries: JSON.parse(entries!) };
+    const { pages, entries, model } = container.dataset;
     createRoot(container).render(model
-      ? <ConceptMap {...props} model={JSON.parse(model)} />
-      : <Explorer {...props} domain={domain!} />
+      ? <ConceptMap schema={schema} pages={JSON.parse(pages!)} entries={JSON.parse(entries!)} model={JSON.parse(model)} />
+      : <Explorer schema={schema} host={container} />
     );
   });
 }

@@ -111,6 +111,9 @@
   background: var(--pst-color-surface);
 }
 
+.pcdm-tables .pcdm-canvas { position: relative; }
+.pcdm-layer { position: absolute; inset: 0; isolation: isolate; background: var(--pst-color-surface); }
+
 .pcdm-canvas .react-flow {
   --xy-edge-stroke: var(--accent);
   --xy-edge-stroke-width: 2;

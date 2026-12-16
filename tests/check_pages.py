@@ -129,7 +129,7 @@ def check_layouts(page):
 
 
 def check_table_navigation(page):
-    active = page.locator(".pcdm-card.active a")
+    active = page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")
     claim = page.locator('.react-flow__node[data-id="claim"]')
     folder = page.locator('.react-flow__node[data-id="claim_folder"]')
     occurrence = page.locator('.react-flow__node[data-id="occurrence"]')
@@ -176,6 +176,39 @@ def check_table_navigation(page):
     expect(active).to_have_text("claim_coverage")
 
 
+def check_table_transitions(page, root):
+    # "claim" is both a table and a page heading. Activating the card must
+    # leave the document in place, even when the diagram is scrolled up.
+    explorer = page.locator(".pcdm-explorer")
+    explorer.evaluate("el => el.scrollIntoView({behavior: 'instant'})")
+    top = explorer.bounding_box()["y"]
+    original = explorer.element_handle()
+    active = page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")
+
+    def check_focus(table):
+        expect(active).to_have_text(table)
+        expect(page.locator(".pcdm-layer")).to_have_count(1)
+        assert original.evaluate("el => el.isConnected")
+        assert abs(explorer.bounding_box()["y"] - top) < 2
+
+    page.locator('.pcdm-card a[href="#claim"]').click()
+    check_focus("claim")
+    page.locator('.react-flow__node[data-id="policy_coverage_detail"] .pcdm-row').first.click()
+    check_focus("policy_coverage_detail")
+    expect(page).to_have_url(root + "model/policy/#policy_coverage_detail")
+    expect(page.locator(".bd-breadcrumbs .active")).to_have_text("Policy")
+    expect(page.locator("article h1")).to_contain_text("Policy")
+    expect(page.get_by_role("link", name="Open dictionary entry")).to_have_attribute(
+        "href", "../../dictionary/policy_coverage_detail/"
+    )
+    page.go_back()
+    check_focus("claim")
+    page.go_forward()
+    check_focus("policy_coverage_detail")
+    page.locator('.pcdm-card a[href$="#claim_coverage"]').click()
+    check_focus("claim_coverage")
+
+
 def check_related_areas(page, root):
     trigger = page.get_by_role("button", name="Related areas")
     menu = page.get_by_role("navigation", name="Related subject areas")
@@ -187,7 +220,7 @@ def check_related_areas(page, root):
     trigger.press("Enter")
     menu.get_by_role("link", name="Policy policy_coverage_detail").click()
     expect(page).to_have_url(root + "model/policy/#policy_coverage_detail")
-    expect(page.locator(".pcdm-card.active a")).to_have_text("policy_coverage_detail")
+    expect(page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")).to_have_text("policy_coverage_detail")
     trigger.click()
     menu.get_by_role("link", name="Claim claim_coverage").click()
     expect(page).to_have_url(root + "model/claim/#claim_coverage")
@@ -195,9 +228,9 @@ def check_related_areas(page, root):
     menu.locator("summary", has_text="Money").click()
     menu.get_by_role("link", name="claim_payment").click()
     expect(page).to_have_url(root + "model/money/#claim_payment")
-    expect(page.locator(".pcdm-card.active a")).to_have_text("claim_payment")
+    expect(page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")).to_have_text("claim_payment")
     page.go_back()
-    expect(page.locator(".pcdm-card.active a")).to_have_text("claim_coverage")
+    expect(page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")).to_have_text("claim_coverage")
 
 
 def check_navigation(root):
@@ -239,7 +272,9 @@ def check_navigation(root):
         page.locator("#subject-areas").get_by_role("link", name="Claim", exact=True).click()
         expect(page.locator(".pcdm-card.active")).to_be_visible()
         check_table_navigation(page)
+        check_table_transitions(page, root)
         check_related_areas(page, root)
+        expect(page.locator(".pcdm-layer")).to_have_count(1)
         views = page.get_by_role("group", name="Side panel view")
         fields = views.get_by_role("button", name="Fields")
         sql = views.get_by_role("button", name="SQL")
@@ -266,7 +301,7 @@ def check_navigation(root):
         page.locator(".pcdm-field a", has_text="policy_coverage_detail.policy_coverage_detail_id").click()
         policy = root + "model/policy/#policy_coverage_detail"
         expect(page).to_have_url(policy)
-        expect(page.locator(".pcdm-card.active a")).to_have_text("policy_coverage_detail")
+        expect(page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")).to_have_text("policy_coverage_detail")
         page.get_by_role("link", name="Open dictionary entry").click()
         expect(page).to_have_url(root + "dictionary/policy_coverage_detail/")
         page.get_by_role("link", name="View in Policy diagram").click()
@@ -277,7 +312,7 @@ def check_navigation(root):
         expect(page).to_have_url(root + "model/policy/#policy")
         expect(queries.first).to_contain_text("ORDER BY policy_id")
         page.reload()
-        expect(page.locator(".pcdm-card.active a")).to_have_text("policy")
+        expect(page.locator(".pcdm-layer:not([inert]) .pcdm-card.active a")).to_have_text("policy")
 
         # Let Sphinx fetch the result summaries before navigating away.
         page.goto(root + "search/?q=policy_coverage_detail", wait_until="networkidle")

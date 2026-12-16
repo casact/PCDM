@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background, BaseEdge, ControlButton, Controls, getBezierPath, Handle, MiniMap, Position, ReactFlow,
   useNodesInitialized, useNodesState, useReactFlow, useStore, type Edge, type EdgeProps, type Node, type NodeProps,
@@ -96,7 +96,7 @@ function relationshipEdges(links: Connection[]): RelationshipEdge[] {
 }
 
 // Frame the immediate connections, keeping a readable scale for large hubs.
-function InitialView({ selected, focus }: { selected: string; focus: Set<string> }) {
+function InitialView({ selected, focus, onReady }: { selected: string; focus: Set<string>; onReady: () => void }) {
   const initialized = useNodesInitialized();
   const width = useStore(s => s.width);
   const height = useStore(s => s.height);
@@ -132,12 +132,14 @@ function InitialView({ selected, focus }: { selected: string; focus: Set<string>
       return Math.max(all[axis] + inset, Math.min(middle, all[axis] + all[size] - inset));
     }
     // Reserve space on the left for the zoom controls.
+    let canceled = false;
     setCenter(center("x", "width", available) - 18 / zoom, center("y", "height", height - 64), {
       zoom,
       duration: last.current === selected || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260,
-    });
+    }).then(() => { if (!canceled) onReady(); });
     last.current = selected;
-  }, [initialized, width, height, selected, focus, getNodes, getEdges, getNodesBounds, setCenter]);
+    return () => { canceled = true; };
+  }, [initialized, width, height, selected, focus, getNodes, getEdges, getNodesBounds, setCenter, onReady]);
   return <Controls showInteractive={false}>
     <CenterTable bounds={() => getNodesBounds([selected])} />
   </Controls>;
@@ -164,11 +166,45 @@ interface Props {
   selected: string;
   showAll: boolean;
   graph: ReturnType<typeof subjectGraph>;
+  navigate: (path: string) => void;
   selectedEdge?: string;
   onSelectEdge: (id: string | undefined) => void;
 }
 
-export function Diagram({ schema, pages, selected, showAll, graph, selectedEdge, onSelectEdge }: Props) {
+// Keep the outgoing diagram visible until the new layout is framed.
+export function Diagram(props: Props) {
+  const [visible, setVisible] = useState(props);
+  const domain = (layer: Props) => layer.schema.tables[layer.selected].domain;
+  const switching = domain(visible) !== domain(props);
+  const [readyGraph, setReadyGraph] = useState(props.graph);
+  const incoming = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (switching && readyGraph !== props.graph) return;
+    if (!incoming.current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(props);
+      return;
+    }
+    const fade = incoming.current.animate({ opacity: [0, 1] }, { duration: 220, fill: "forwards" });
+    fade.onfinish = () => setVisible(props);
+    return () => fade.cancel();
+  }, [readyGraph, props.graph, props.selected, switching]);
+  return (switching ? [visible, props] : [props]).map(layer => {
+    const pending = layer === props && switching;
+    return <div className="pcdm-layer" key={domain(layer)} inert={layer !== props}
+      ref={pending ? incoming : undefined} style={{ opacity: pending ? 0 : 1 }}>
+      <DiagramLayer {...layer} setReadyGraph={setReadyGraph} />
+    </div>;
+  });
+}
+
+function DiagramLayer({ schema, pages, selected, showAll, graph, selectedEdge, onSelectEdge, navigate, setReadyGraph }:
+  Props & { setReadyGraph: (graph: Props["graph"]) => void }) {
+  // Resizing an outgoing layer must not restart an in-progress fade.
+  const framed = useRef(false);
+  const onReady = useCallback(() => {
+    if (!framed.current) setReadyGraph(graph);
+    framed.current = true;
+  }, [graph, setReadyGraph]);
   const [nodes, setNodes, onNodesChange] = useNodesState<TableNode>([]);
   const [failed, setFailed] = useState(false);
   const edges = useMemo(() => relationshipEdges(graph.links), [graph]);
@@ -211,6 +247,7 @@ export function Diagram({ schema, pages, selected, showAll, graph, selectedEdge,
     return () => { canceled = true; };
   }, [schema, pages, graph, edges, showAll, setNodes]);
 
+  useEffect(() => { if (failed) onReady(); }, [failed, onReady]);
   if (failed) return <p>Layout unavailable. Follow the field links to explore related tables.</p>;
   if (!nodes.length) return <p role="status">Loading diagram…</p>;
   return (
@@ -236,11 +273,11 @@ export function Diagram({ schema, pages, selected, showAll, graph, selectedEdge,
         onSelectEdge(undefined);
         // Let the table name keep native link behavior, including opening a new tab.
         if (event.target instanceof Element && event.target.closest("a")) return;
-        if (node.data.url && node.id !== selected) location.assign(node.data.url);
+        if (node.data.url && node.id !== selected) navigate(node.data.url);
       }}
       zoomOnScroll={false} preventScrolling={false} minZoom={0.1}
     >
-      <InitialView selected={selected} focus={focus} />
+      <InitialView selected={selected} focus={focus} onReady={onReady} />
       <Background />
       {nodes.length > 7 && <MiniMap pannable zoomable position="top-right"
         style={{ width: 120, height: 90 }}
