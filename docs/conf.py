@@ -9,10 +9,11 @@ project = "PCDM"
 copyright = "2022, Gene Dan"
 author = "Gene Dan"
 
-extensions = ["myst_parser", "docs._extensions.diagram"]
+extensions = ["myst_parser", "sphinx.ext.githubpages", "docs._extensions.diagram"]
 exclude_patterns = ["_build", "frontend", "Thumbs.db", ".DS_Store"]
 html_theme = "pydata_sphinx_theme"
 html_title = "PCDM"
+html_baseurl = "https://casact.github.io/pcdm/"
 html_context = {"default_mode": "light"}
 templates_path = ["_templates"]
 html_static_path = ["_static"]

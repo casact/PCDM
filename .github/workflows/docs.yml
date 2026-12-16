@@ -1,0 +1,75 @@
+name: Documentation
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            docs/requirements.txt
+            tests/requirements-pages.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs/frontend/package-lock.json
+      - name: Install dependencies
+        run: |
+          python -m pip install -r docs/requirements.txt -r tests/requirements-pages.txt
+          npm ci --prefix docs/frontend
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Test the schema, example query and diagram notation
+        run: |
+          python -m unittest discover -s tests
+          npm test --prefix docs/frontend
+      - name: Bundle the explorer and build the site
+        run: |
+          npm run build --prefix docs/frontend
+          make -C docs dirhtml SPHINXOPTS="-W -j auto"
+      - name: Check links and navigation under /pcdm/
+        run: python tests/check_pages.py
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          path: docs/_build/dirhtml
+
+  deploy:
+    needs: build
+    if: github.repository == 'casact/PCDM' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish to GitHub Pages
+        uses: actions/deploy-pages@v5
+        id: deployment
+      - name: Verify the lowercase project URL
+        run: |
+          for page in '' model/claim/ model/policy/ dictionary/policy_coverage_detail/; do
+            curl --fail --silent --show-error --location --retry 6 --retry-all-errors \
+              "https://casact.github.io/pcdm/$page" -o "$RUNNER_TEMP/page.html"
+            grep -Fq "rel=\"canonical\" href=\"https://casact.github.io/pcdm/$page\"" "$RUNNER_TEMP/page.html"
+          done
