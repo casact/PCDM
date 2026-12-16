@@ -9,7 +9,12 @@ project = "PCDM"
 copyright = "2022, Gene Dan"
 author = "Gene Dan"
 
-extensions = ["myst_parser", "sphinx.ext.githubpages", "docs._extensions.diagram"]
+extensions = [
+    "myst_parser",
+    "sphinx.ext.githubpages",
+    "docs._extensions.diagram",
+    "docs._extensions.notices",
+]
 exclude_patterns = ["_build", "frontend", "Thumbs.db", ".DS_Store"]
 html_theme = "pydata_sphinx_theme"
 html_title = "PCDM"
@@ -42,14 +47,22 @@ html_theme_options = {
             "url": "https://www.facebook.com/CasualtyActuarialSociety",
             "icon": "fa-brands fa-facebook",
         },
-        {"name": "Instagram", "url": "https://www.instagram.com/cas.act", "icon": "fa-brands fa-instagram"},
-        {"name": "YouTube", "url": "https://www.youtube.com/user/CASwebmaster", "icon": "fa-brands fa-youtube"},
+        {
+            "name": "Instagram",
+            "url": "https://www.instagram.com/cas.act",
+            "icon": "fa-brands fa-instagram",
+        },
+        {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/user/CASwebmaster",
+            "icon": "fa-brands fa-youtube",
+        },
     ],
     "show_toc_level": 2,
     "show_prev_next": False,
     "secondary_sidebar_items": ["page-toc"],
     "footer_start": [],
-    "footer_end": [],
+    "footer_end": ["licenses-link"],
 }
 html_sidebars = {"index": [], "model/**": []}
 
@@ -57,7 +70,15 @@ htmlhelp_basename = "PCDMdoc"
 latex_documents = [("index", "PCDM.tex", "PCDM Documentation", author, "manual")]
 man_pages = [("index", "pcdm", "PCDM Documentation", [author], 1)]
 texinfo_documents = [
-    ("index", "PCDM", "PCDM Documentation", author, "PCDM", "Property Casualty Data Model", "Miscellaneous"),
+    (
+        "index",
+        "PCDM",
+        "PCDM Documentation",
+        author,
+        "PCDM",
+        "Property Casualty Data Model",
+        "Miscellaneous",
+    ),
 ]
 epub_title = project
 epub_exclude_files = ["search.html"]
