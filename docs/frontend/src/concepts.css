@@ -1,0 +1,218 @@
+.pcdm-concept-map {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.pcdm-concept-map:fullscreen { margin: 0; border-radius: 0; }
+.pcdm-concept-map:fullscreen .pcdm-body { flex: 1; min-height: 0; }
+.pcdm-map-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.pcdm-map-controls button:disabled { opacity: 0.55; cursor: default; }
+.pcdm-layout-toggle { display: inline-flex; align-items: center; gap: 0.4rem; }
+.pcdm-toolbar .pcdm-layout-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+.pcdm-canvas[data-transitioning="true"] .pcdm-sheet a.pcdm-concept { pointer-events: none; }
+.pcdm-canvas[data-layout="grid"] .pcdm-link text {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+.pcdm-concept-map .pcdm-toolbar label { margin-right: auto; }
+.pcdm-concept-map .pcdm-toolbar select { max-width: 100%; }
+.pcdm-concept-map .pcdm-body {
+  height: clamp(500px, 44vw, 840px);
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 24vw, 360px);
+}
+.pcdm-concept-map .pcdm-canvas { overflow: hidden; }
+.pcdm-concept-map .pcdm-field ul { margin: 0; }
+.pcdm-concept-map .pcdm-field ul:not(.pcdm-instructions) { padding: 0; list-style: none; }
+.pcdm-concept-map .pcdm-instructions { padding-left: 1.2rem; }
+.pcdm-instructions li { margin-top: 0.5rem; }
+.pcdm-relation { margin-top: 0.8rem; }
+.pcdm-relation a { font-weight: 600; }
+.pcdm-relation small { display: inline; margin-left: 0.5rem; }
+
+.pcdm-concept-map [data-kind="focal"] { --kind: #069db7; }
+.pcdm-concept-map [data-kind="major"] { --kind: #dfa317; }
+.pcdm-concept-map [data-kind="business"] { --kind: #8880e5; }
+.pcdm-concept-map [data-kind="reference"] { --kind: #d9579d; }
+.pcdm-concept-map [data-kind="event"] { --kind: #8ab73b; }
+.pcdm-concept-map [data-kind="money"] { --kind: #0d9f68; }
+
+.pcdm-category-key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.pcdm-category-key span::before,
+.pcdm-concept-map aside small[data-kind]::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 1em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  border-radius: 1px;
+  background: var(--kind);
+}
+
+.pcdm-sheet {
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Only the visible canvas clips the drawing, even after panning or zooming out. */
+.pcdm-sheet .pcdm-connections { overflow: visible; }
+
+.pcdm-sheet a.pcdm-concept {
+  touch-action: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.pcdm-sheet .pcdm-concept {
+  --fill: var(--paper);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 8px 0 16px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--pst-color-text-base);
+  background: color-mix(in srgb, var(--kind) 5%, var(--fill));
+}
+
+.pcdm-preview { container-type: inline-size; }
+.pcdm-preview .pcdm-canvas { overflow-x: auto; }
+.pcdm-preview .pcdm-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pcdm-preview .pcdm-sheet { display: block; width: 100%; min-width: 62rem; }
+.pcdm-preview .pcdm-concept { width: 100%; height: 100%; box-shadow: none; }
+.pcdm-preview .pcdm-link, .pcdm-preview .pcdm-link text { pointer-events: none; }
+.pcdm-scroll-hint { display: none; }
+@container (width < 62rem) {
+  .pcdm-scroll-hint {
+    display: block;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    text-align: center;
+    background: var(--pst-color-surface);
+  }
+}
+
+.pcdm-sheet a.pcdm-concept[data-dragging="true"] {
+  cursor: grabbing;
+  z-index: 1;
+  box-shadow: 0 5px 14px #0002;
+}
+
+.pcdm-sheet .pcdm-concept::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--kind);
+}
+
+.pcdm-sheet .pcdm-concept span {
+  /* The entire sheet scales down to fit the canvas, including its labels. */
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.pcdm-sheet a.pcdm-concept[data-related="true"] {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.pcdm-sheet a.pcdm-concept:is(.active, :hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.pcdm-sheet a.pcdm-concept.active {
+  --fill: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  color: var(--accent);
+}
+
+.pcdm-sheet .pcdm-concept:is(:hover, :focus-visible) span { text-decoration: underline; }
+.pcdm-sheet .pcdm-concept:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.pcdm-link, .pcdm-mark {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.pcdm-link {
+  color: var(--pst-color-text-base);
+  stroke: currentColor;
+  pointer-events: stroke;
+}
+.pcdm-link[data-color="blue"] { color: #164fc4; }
+.pcdm-link[data-color="red"] { color: #bd2632; }
+.pcdm-link .pcdm-clearance { stroke: var(--pst-color-surface); stroke-width: 10; }
+.pcdm-link circle, .pcdm-junction { fill: var(--pst-color-surface); }
+.pcdm-link text {
+  font-size: 18px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: currentColor;
+  stroke: var(--pst-color-surface);
+  stroke-width: 4px;
+  paint-order: stroke;
+  pointer-events: visiblePainted;
+}
+.pcdm-link:is(:hover, [data-active="true"]) { stroke-width: 3; }
+.pcdm-link:is(:hover, [data-active="true"]) text { font-weight: 600; }
+.pcdm-sheet:has([data-active="true"]) .pcdm-link[data-active="false"]:not(:hover) {
+  stroke: color-mix(in srgb, currentColor 55%, var(--pst-color-surface));
+}
+
+.pcdm-cardinality-key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.pcdm-cardinality-key span { display: flex; align-items: center; gap: 0.5rem; }
+.pcdm-mark circle { fill: var(--paper); }
+
+@media (max-width: 1150px) {
+  .pcdm-concept-map .pcdm-body {
+    height: auto;
+    grid-template-columns: 100%;
+    grid-template-rows: max(260px, 60vw) var(--panel-height, 20rem);
+  }
+  .pcdm-concept-map aside {
+    max-height: none;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pcdm-concept-map:fullscreen .pcdm-body { grid-template-rows: 55% 45%; }
+}
+
+@media (max-width: 800px) {
+  .pcdm-concept-map .pcdm-toolbar { gap: 0.45rem; justify-content: flex-start; }
+  .pcdm-concept-map .pcdm-toolbar label { flex-basis: 100%; }
+  .pcdm-map-controls { display: contents; }
+  .pcdm-category-key {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.35rem 1rem;
+    font-size: 0.8rem;
+  }
+  .pcdm-concept-map .pcdm-body { --panel-height: 27rem; }
+  .pcdm-cardinality-key { gap: 0.45rem 1rem; }
+}

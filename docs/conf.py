@@ -16,7 +16,7 @@ html_title = "PCDM"
 html_context = {"default_mode": "light"}
 templates_path = ["_templates"]
 html_static_path = ["_static"]
-html_css_files = ["dictionary.css"]
+html_css_files = ["dictionary.css", "home.css"]
 html_show_sourcelink = False
 html_sidebars = {"index": [], "model/**": []}
 

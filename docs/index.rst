@@ -14,7 +14,32 @@ example, the Party tables identify the policyholder, the Insurable Object
 tables describe the vehicle, and the Policy tables specify its coverage.
 The Claim and Money tables track losses and payments.
 
+.. pcdm-diagram::
+   :domain: conceptual
+   :static:
+
+.. container:: pcdm-home
+
+   .. container:: pcdm-tile pcdm-start
+
+      :doc:`Getting started <getting-started>`
+
+      Create a SQLite database and run your first query.
+
+   .. container:: pcdm-tile pcdm-model
+
+      :doc:`Data model <model/index>`
+
+      Explore how entities and tables connect in interactive diagrams.
+
+   .. container:: pcdm-tile pcdm-dictionary
+
+      :doc:`Data dictionary <dictionary/index>`
+
+      Look up fields, data types and keys across all 256 tables.
+
 .. toctree::
+   :hidden:
    :maxdepth: 1
 
    PCDM <self>

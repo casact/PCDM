@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "@xyflow/react/dist/style.css";
 import "./style.css";
 import { Diagram } from "./Diagram";
+import { ConceptMap } from "./ConceptMap";
 import { CardinalityKey, endLabel, type Cardinality } from "./Cardinality";
 import { connections, href, keyRole, type Pages, type Schema } from "./schema";
 
@@ -103,9 +104,11 @@ async function mount() {
   const schema: Schema = await response.json();
   document.querySelectorAll<HTMLElement>(".pcdm-diagram").forEach((container) => {
     const { domain, pages, entries, model } = container.dataset;
-    if (model) return;
     const props = { schema, pages: JSON.parse(pages!), entries: JSON.parse(entries!) };
-    createRoot(container).render(<Explorer {...props} domain={domain!} />);
+    createRoot(container).render(model
+      ? <ConceptMap {...props} model={JSON.parse(model)} />
+      : <Explorer {...props} domain={domain!} />
+    );
   });
 }
 

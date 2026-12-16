@@ -1,4 +1,4 @@
-type Point = [number, number];
+import type { Point } from "./conceptLayout";
 
 const cardinalities = {
   one: "Exactly one",
