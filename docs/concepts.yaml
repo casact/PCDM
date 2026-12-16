@@ -1,0 +1,427 @@
+version: "4f"
+overview: >-
+  This model shows how insurers connect policies, people, claims and payments.
+  Each line represents a business relationship that can span several database tables.
+
+# Boxes give left, top, width and height. The grid_* coordinates describe
+# the alternate layout, with the same concepts and relationships.
+concepts:
+  product:
+    name: Product
+    kind: reference
+    box: [100, 124, 150, 76]
+    grid_box: [24, 64, 208, 76]
+    description: An insurance offering that can be sold to customers.
+    tables: [product, product_license]
+  account:
+    name: Account
+    kind: major
+    box: [322, 42, 164, 76]
+    grid_box: [332, 64, 208, 76]
+    description: A way to group customers and their agreements.
+    tables: [account, account_agreement, account_party_role]
+  party:
+    name: Party
+    kind: major
+    box: [634, 32, 162, 80]
+    grid_box: [640, 64, 208, 76]
+    description: A person, organization or group involved in an insurance relationship.
+    tables: [party, person, organization, party_role]
+  communication:
+    name: Communication
+    kind: major
+    box: [934, 76, 208, 76]
+    grid_box: [948, 64, 208, 76]
+    description: A way to contact a party, including the party's preferences.
+    tables: [communication_identity, party_communication]
+  location_address:
+    name: Location Address
+    kind: reference
+    box: [1246, 84, 172, 84]
+    grid_box: [1256, 64, 208, 76]
+    tables: [location_address]
+  product_coverage:
+    name: Product Coverage
+    kind: reference
+    box: [40, 284, 202, 84]
+    grid_box: [24, 246, 208, 76]
+    description: A coverage offered as part of a product.
+    tables: [product_coverage]
+  agreement:
+    name: Agreement
+    kind: focal
+    box: [348, 212, 220, 84]
+    grid_box: [332, 246, 208, 76]
+    description: Terms agreed to by parties, such as a policy or a reinsurance agreement.
+    tables: [agreement, agreement_party_role]
+  insurable_object:
+    name: Insurable Object
+    kind: major
+    box: [692, 228, 222, 76]
+    grid_box: [640, 246, 208, 76]
+    description: The subject of insurance, such as a vehicle or a building.
+    tables: [insurable_object, insurable_object_party_role]
+  geographic_location:
+    name: Geographic Location
+    kind: major
+    box: [1076, 234, 204, 84]
+    grid_box: [948, 246, 208, 76]
+    description: A place where an object is located or a loss occurs.
+    tables: [geographic_location, physical_location]
+  coverage:
+    name: Coverage
+    kind: reference
+    box: [48, 480, 174, 76]
+    grid_box: [24, 430, 208, 76]
+    description: A type of protection against loss that can be offered across products.
+    tables: [coverage, coverage_type]
+  policy:
+    name: Policy
+    kind: major
+    box: [350, 414, 154, 76]
+    grid_box: [332, 430, 208, 76]
+    tables: [policy, policy_coverage_part]
+  policy_coverage_detail:
+    name: Policy Coverage Detail
+    kind: business
+    box: [620, 404, 304, 96]
+    grid_box: [640, 430, 208, 76]
+    tables: [policy_coverage_detail, claim_coverage]
+  claim:
+    name: Claim
+    kind: major
+    box: [1136, 410, 174, 84]
+    grid_box: [948, 430, 208, 76]
+    tables: [claim, claim_coverage, occurrence]
+  reinsurance_coverage:
+    name: Reinsurance Coverage
+    kind: business
+    box: [34, 620, 196, 84]
+    grid_box: [24, 636, 208, 76]
+    description: Protection provided to an insurer under a reinsurance agreement. PCDM has no separate reinsurance coverage table.
+    tables: [reinsurance_agreement, reinsurance_recovery]
+  reinsurance_agreement:
+    name: Reinsurance Agreement
+    kind: major
+    box: [354, 620, 212, 84]
+    grid_box: [332, 636, 208, 76]
+    description: An agreement under which a reinsurer takes on risk from an insurer.
+    tables: [reinsurance_agreement]
+  policy_limit:
+    name: Policy Limit
+    kind: business
+    box: [592, 616, 176, 76]
+    grid_box: [640, 636, 208, 76]
+    tables: [policy_limit]
+  policy_deductible:
+    name: Policy Deductible
+    kind: business
+    box: [814, 622, 192, 84]
+    grid_box: [948, 636, 208, 76]
+    tables: [policy_deductible]
+  money:
+    name: Money
+    kind: money
+    box: [1198, 564, 164, 76]
+    grid_box: [1256, 636, 208, 76]
+    description: Financial amounts such as premiums, reserves, payments and recoveries.
+    tables: [claim_amount, policy_amount, premium, claim_payment, recovery]
+  event:
+    name: Event
+    kind: event
+    box: [52, 800, 148, 76]
+    grid_box: [24, 802, 208, 76]
+    description: Something that happens during the insurance process, such as a policy renewal.
+    tables: [event, business_event, policy_event, claim_event]
+  activity:
+    name: Activity
+    kind: event
+    box: [312, 800, 158, 76]
+    grid_box: [332, 802, 208, 76]
+    description: Work associated with an event. PCDM has no separate activity table.
+    tables: []
+
+# Ends and route points follow the order of the two entities.
+# Colors and wording follow the Version 4f diagram. label_at is the center
+# of the caption, with explicit line breaks to keep the symbols clear.
+# one = 1, many = 1..*, optional-one = 0..1, optional-many = 0..*
+# The two subtypes of Agreement share the same branch point.
+relationships:
+  - entities: [party, account]
+    description: A party can have an interest in an account.
+    color: blue
+    label: "interests\nidentified"
+    label_at: [560, 47]
+    ends: [many, many]
+    points: [[634, 80], [486, 80]]
+    grid_points: [[640, 110], [540, 110]]
+    grid_label_at: [590, 74]
+  - entities: [party, communication]
+    description: A party specifies contact methods and preferences.
+    color: blue
+    label: "methods and\npreference\nspecified"
+    label_at: [865, 142]
+    ends: [many, many]
+    points: [[796, 96], [934, 96]]
+    grid_points: [[848, 119], [948, 119]]
+    grid_label_at: [912, 177]
+  - entities: [party, agreement]
+    description: An agreement identifies the parties it covers.
+    color: blue
+    label: "legal entities\ncovered"
+    label_at: [598, 182]
+    ends: [many, many]
+    points: [[672, 112], [672, 154], [514, 154], [514, 212]]
+    grid_points: [[688, 140], [688, 198], [504, 198], [504, 246]]
+    grid_label_at: [595, 170]
+  - entities: [party, insurable_object]
+    description: A party can have an interest in an insured object.
+    color: blue
+    label: "interests\nidentified"
+    label_at: [808, 197]
+    ends: [many, many]
+    points: [[752, 112], [752, 228]]
+    grid_points: [[744, 140], [744, 246]]
+    grid_label_at: [802, 197]
+  - entities: [party, claim]
+    description: A party takes a role in a claim.
+    color: blue
+    label: roles defined
+    label_at: [1190, 33]
+    ends: [many, many]
+    points: [[796, 54], [1452, 54], [1452, 452], [1310, 452]]
+    grid_points: [[806, 64], [806, 20], [1480, 20], [1480, 468], [1156, 468]]
+    grid_label_at: [1360, 42]
+  - entities: [account, agreement]
+    description: An account groups related agreements.
+    dashed: true
+    color: blue
+    label: "groups\ncustomer\nor related"
+    label_at: [349, 161]
+    ends: [optional-one, optional-many]
+    points: [[404, 118], [404, 212]]
+    grid_points: [[436, 140], [436, 246]]
+    grid_label_at: [376, 192]
+  - entities: [communication, location_address]
+    description: A mailing address can serve as a contact method.
+    dashed: true
+    color: black
+    label: represents
+    label_at: [1194, 103]
+    ends: [optional-one, optional-one]
+    points: [[1142, 128], [1246, 128]]
+    grid_points: [[1156, 110], [1256, 110]]
+    grid_label_at: [1206, 86]
+  - entities: [product, agreement]
+    description: An agreement identifies the product offered.
+    dashed: true
+    color: red
+    label: "identifies\nmarket\noffering in"
+    label_at: [225, 239]
+    ends: [optional-one, optional-many]
+    points: [[250, 162], [296, 162], [296, 240], [348, 240]]
+    grid_points: [[232, 102], [282, 102], [282, 284], [332, 284]]
+    grid_label_at: [206, 194]
+  - entities: [product, product_coverage]
+    description: A product offers a set of coverages.
+    color: red
+    label: provides
+    label_at: [97, 244]
+    ends: [one, optional-many]
+    points: [[154, 200], [154, 284]]
+    grid_points: [[110, 140], [110, 246]]
+    grid_label_at: [60, 194]
+  - entities: [product_coverage, coverage]
+    description: A product offering identifies the coverage it provides.
+    dashed: true
+    color: red
+    label: provided for
+    label_at: [199, 424]
+    ends: [optional-many, one]
+    points: [[132, 368], [132, 480]]
+    grid_points: [[128, 322], [128, 430]]
+    grid_label_at: [195, 376]
+  - entities: [agreement, policy]
+    description: A policy is a type of agreement.
+    color: black
+    label: is a
+    label_at: [483, 336]
+    ends: [subtype, plain]
+    points: [[446, 366], [446, 414]]
+    grid_points: [[446, 392], [446, 430]]
+    grid_label_at: [483, 362]
+  - entities: [agreement, reinsurance_agreement]
+    description: A reinsurance agreement is a type of agreement.
+    color: black
+    ends: [subtype, plain]
+    points: [[446, 366], [288, 366], [288, 602], [378, 602], [378, 620]]
+    grid_points: [[446, 392], [282, 392], [282, 604], [383, 604], [383, 636]]
+  - entities: [policy, reinsurance_agreement]
+    description: A policy can be associated with a reinsurance agreement.
+    color: blue
+    label: "relationships\nestablished"
+    label_at: [367, 571]
+    ends: [many, many]
+    points: [[446, 490], [446, 620]]
+    grid_points: [[446, 506], [446, 636]]
+    grid_label_at: [367, 576]
+  - entities: [policy, policy_coverage_detail]
+    description: A policy specifies the terms of each coverage.
+    color: blue
+    label: "provisions\nspecified in"
+    label_at: [562, 416]
+    ends: [one, optional-many]
+    points: [[504, 452], [620, 452]]
+    grid_points: [[540, 468], [640, 468]]
+    grid_label_at: [590, 432]
+  - entities: [policy, claim]
+    description: A claim may initially be associated with a policy.
+    dashed: true
+    color: blue
+    label: attachment initially identified
+    label_at: [935, 384]
+    ends: [optional-one, optional-many]
+    points: [[482, 414], [482, 364], [1168, 364], [1168, 410]]
+    grid_points: [[514, 430], [514, 390], [990, 390], [990, 430]]
+    grid_label_at: [900, 374]
+  - entities: [insurable_object, policy_coverage_detail]
+    description: A coverage detail identifies the object protected.
+    color: black
+    label: "indemnification\nspecified"
+    label_at: [667, 332]
+    ends: [many, many]
+    points: [[752, 304], [752, 404]]
+    grid_points: [[744, 322], [744, 430]]
+    grid_label_at: [656, 354]
+  - entities: [insurable_object, claim]
+    description: A claim can involve an insured object.
+    color: black
+    label: involvement
+    label_at: [992, 325]
+    ends: [many, many]
+    points: [[850, 304], [850, 344], [1212, 344], [1212, 410]]
+    grid_points: [[812, 322], [812, 358], [1048, 358], [1048, 430]]
+    grid_label_at: [921, 339]
+  - entities: [insurable_object, geographic_location]
+    description: A location identifies the site of an object.
+    dashed: true
+    color: black
+    label: site of
+    label_at: [995, 247]
+    ends: [optional-many, optional-one]
+    points: [[914, 266], [1076, 266]]
+    grid_points: [[848, 284], [948, 284]]
+    grid_label_at: [898, 258]
+  - entities: [geographic_location, location_address]
+    description: An address identifies a specific place.
+    dashed: true
+    color: red
+    label: is specific physical location for
+    label_at: [1104, 200]
+    ends: [optional-many, optional-one]
+    points: [[1264, 234], [1264, 168]]
+    grid_points: [[1108, 246], [1108, 192], [1360, 192], [1360, 140]]
+    grid_label_at: [1192, 166]
+  - entities: [geographic_location, claim]
+    description: A loss can occur at a particular location.
+    dashed: true
+    color: black
+    label: "occurs or is\ncentered at"
+    label_at: [1348, 364]
+    ends: [optional-one, optional-many]
+    points: [[1254, 318], [1254, 410]]
+    grid_points: [[1112, 322], [1112, 430]]
+    grid_label_at: [1194, 376]
+  - entities: [coverage, policy_coverage_detail]
+    description: The policy detail applies the selected coverage.
+    color: red
+    label: defined for policy in
+    label_at: [553, 520]
+    ends: [one, optional-many]
+    points: [[222, 540], [660, 540], [660, 500]]
+    grid_points: [[210, 506], [210, 548], [674, 548], [674, 506]]
+    grid_label_at: [552, 527]
+  - entities: [coverage, reinsurance_coverage]
+    description: A coverage can be defined for reinsurance.
+    color: red
+    label: "defined for\nreinsurance in"
+    label_at: [209, 583]
+    ends: [one, optional-many]
+    points: [[132, 556], [132, 620]]
+    grid_points: [[128, 506], [128, 636]]
+    grid_label_at: [206, 577]
+  - entities: [policy_coverage_detail, claim]
+    description: Coverage terms help determine how a claim may be settled.
+    color: black
+    label: "defines potential\nsettlement provisions"
+    label_at: [1030, 489]
+    ends: [many, many]
+    points: [[924, 452], [1136, 452]]
+    grid_points: [[848, 472], [948, 472]]
+    grid_label_at: [937, 533]
+  - entities: [policy_coverage_detail, policy_limit]
+    description: A limit caps the amount payable under the coverage.
+    dashed: true
+    color: black
+    label: "indemnification\nlimit is"
+    label_at: [608, 577]
+    ends: [optional-one, optional-many]
+    points: [[710, 500], [710, 616]]
+    grid_points: [[726, 506], [726, 636]]
+    grid_label_at: [642, 582]
+  - entities: [policy_coverage_detail, policy_deductible]
+    description: A deductible specifies the share of loss retained by the insured.
+    dashed: true
+    color: black
+    label: "indemnification\nexclusion is"
+    label_at: [780, 562]
+    ends: [optional-one, optional-many]
+    points: [[850, 500], [850, 622]]
+    grid_points: [[768, 506], [768, 582], [1052, 582], [1052, 636]]
+    grid_label_at: [909, 609]
+  - entities: [policy_coverage_detail, money]
+    description: Amounts can be recorded for a particular coverage.
+    dashed: true
+    color: black
+    label: amounts defined in
+    label_at: [1050, 572]
+    ends: [optional-one, optional-many]
+    points: [[892, 500], [892, 590], [1198, 590]]
+    grid_points: [[804, 506], [804, 562], [1300, 562], [1300, 636]]
+    grid_label_at: [1220, 528]
+  - entities: [claim, money]
+    description: A claim can have reserves and payments.
+    dashed: true
+    color: blue
+    label: "amounts\ndefined in"
+    label_at: [1368, 529]
+    ends: [optional-one, optional-many]
+    points: [[1280, 494], [1280, 564]]
+    grid_points: [[1100, 506], [1100, 600], [1410, 600], [1410, 636]]
+    grid_label_at: [1394, 565]
+  - entities: [reinsurance_agreement, reinsurance_coverage]
+    description: A reinsurance agreement specifies its coverages.
+    color: blue
+    label: "provisions\nspecified in"
+    label_at: [292, 700]
+    ends: [one, optional-many]
+    points: [[354, 662], [230, 662]]
+    grid_points: [[332, 680], [232, 680]]
+    grid_label_at: [282, 644]
+  - entities: [reinsurance_coverage, money]
+    description: Reinsurance coverage can give rise to recoveries.
+    dashed: true
+    color: black
+    label: amounts defined in
+    label_at: [1122, 720]
+    ends: [optional-one, optional-many]
+    points: [[148, 704], [148, 740], [1280, 740], [1280, 640]]
+    grid_points: [[128, 712], [128, 748], [1360, 748], [1360, 712]]
+    grid_label_at: [1074, 728]
+  - entities: [event, activity]
+    description: An event can lead to several activities.
+    dashed: true
+    color: black
+    ends: [optional-one, optional-many]
+    points: [[200, 838], [312, 838]]
+    grid_points: [[232, 840], [332, 840]]
