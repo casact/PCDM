@@ -1,0 +1,134 @@
+name: Database deployment
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+      - name: Install development tools and database drivers
+        run: uv sync --locked --all-groups --all-extras
+      - name: Deploy H2 and HyperSQL to disposable local files
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://repo.maven.apache.org/maven2/com/h2database/h2/2.4.240/h2-2.4.240.jar
+          curl -fsSLO https://repo.maven.apache.org/maven2/org/hsqldb/hsqldb/2.7.4/hsqldb-2.7.4.jar
+          echo "29b70e427cc1c40cdc376283adbb0cc62853073797bb5fe5761f81fe73d57ce0  h2-2.4.240.jar" | sha256sum -c -
+          echo "5fab2bb4384ac06b762638c8fa2740c944b8d080e4796c0c6c2af8b90dd4e5ad  hsqldb-2.7.4.jar" | sha256sum -c -
+          export CLASSPATH="$PWD/h2-2.4.240.jar:$PWD/hsqldb-2.7.4.jar"
+          for engine in h2 hsqldb; do
+            export PCDM_TEST_DATABASE_URL="$engine:///$PWD/check-$engine"
+            "$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tests/check_database.py"
+          done
+
+  servers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: postgres:18
+            port: 5432
+            extra: postgresql
+            url: postgresql+psycopg://pcdm:pcdm_test@127.0.0.1:5432/pcdm
+          - image: mysql:8.4
+            port: 3306
+            extra: mysql
+            url: mysql://pcdm:pcdm_test@127.0.0.1:3306/pcdm
+          - image: mariadb:11.8
+            port: 3306
+            extra: mysql
+            url: mariadb://pcdm:pcdm_test@127.0.0.1:3306/pcdm
+          - image: percona/percona-server:8.4
+            port: 3306
+            extra: mysql
+            url: percona://pcdm:pcdm_test@127.0.0.1:3306/pcdm
+          - image: firebirdsql/firebird:4.0.6
+            port: 3050
+            extra: firebird
+            url: firebird://SYSDBA:pcdm_test@127.0.0.1:3050//var/lib/firebird/data/pcdm.fdb
+          - image: clickhouse/clickhouse-server:25.8
+            port: 8123
+            extra: clickhouse
+            url: clickhouse://pcdm:pcdm_test@127.0.0.1:8123/pcdm
+    services:
+      database:
+        image: ${{ matrix.image }}
+        ports:
+          - ${{ matrix.port }}:${{ matrix.port }}
+        env:
+          POSTGRES_USER: pcdm
+          POSTGRES_PASSWORD: pcdm_test
+          MYSQL_DATABASE: pcdm
+          MYSQL_USER: pcdm
+          MYSQL_PASSWORD: pcdm_test
+          MYSQL_ROOT_PASSWORD: root_test
+          FIREBIRD_ROOT_PASSWORD: pcdm_test
+          FIREBIRD_DATABASE: pcdm.fdb
+          CLICKHOUSE_DB: pcdm
+          CLICKHOUSE_USER: pcdm
+          CLICKHOUSE_PASSWORD: pcdm_test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+      - name: Deploy twice and check schema and sample data
+        env:
+          PCDM_TEST_DATABASE_URL: ${{ matrix.url }}
+        run: uv run --locked --extra ${{ matrix.extra }} python tests/check_database.py
+      - name: Check PostgreSQL rejection of orphaned references
+        if: matrix.extra == 'postgresql'
+        env:
+          PCDM_TEST_POSTGRESQL_URL: ${{ matrix.url }}
+        run: uv run --locked --group test --extra postgresql pytest tests/test_deploy.py::test_postgresql_schema
+
+  sql-server:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+      - name: Create an isolated SQL Server LocalDB instance
+        shell: pwsh
+        run: |
+          SqlLocalDB.exe create PCDM -s
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv sync --locked --extra mssql
+          @'
+          import os
+          import pyodbc
+          import sqlalchemy as sa
+
+          driver = next(d for d in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
+                        if d in pyodbc.drivers())
+          url = sa.URL.create("mssql+pyodbc", host=r"(localdb)\PCDM", database="master",
+                              query={"driver": driver, "TrustServerCertificate": "yes"})
+          engine = sa.create_engine(url, isolation_level="AUTOCOMMIT")
+          with engine.connect() as connection:
+              connection.exec_driver_sql("CREATE DATABASE pcdm")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"PCDM_TEST_DATABASE_URL={url.set(database='pcdm')}", file=env)
+          '@ | uv run --no-sync python -
+      - name: Check SQL Server deployment, generated IDs and foreign keys
+        run: uv run --no-sync python tests/check_database.py

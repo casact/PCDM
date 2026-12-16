@@ -1,39 +1,56 @@
 """Export documentation data without connecting to a database."""
 
 import json
-from importlib import import_module
 from pathlib import Path
+from typing import Any, TypedDict
 
 import yaml
-from sqlalchemy import PrimaryKeyConstraint, UniqueConstraint
+from sqlalchemy import Column, Table
 
 from pcdm.base import Base
+from pcdm.schema import load_metadata, unique_keys
 
 DOCS = Path(__file__).resolve().parents[1]
-# Keep in sync with deploy_sqlite.py. Importing that script creates pcdm.db.
-MODULES = (
-    "party", "account", "policy", "claim", "assessment", "agreementrole",
-    "claimrole", "staffing", "partyst", "insurable", "money", "event", "product",
-)
 
 
-def unique_columns(table):
+class Domain(TypedDict):
+    name: str
+    description: str
+    start: str
+    tables: list[str]
+
+
+class FieldInfo(TypedDict):
+    id: str
+    name: str
+    type: str
+    nullable: bool
+    primary_key: bool
+    unique: bool
+    references: list[str]
+    definition: str | None
+
+
+class TableInfo(TypedDict):
+    id: str
+    domain: str
+    source: str
+    definition: str | None
+    fields: list[FieldInfo]
+
+
+class Schema(TypedDict):
+    domains: dict[str, Domain]
+    tables: dict[str, TableInfo]
+
+
+def unique_columns(table: Table) -> set[Column[Any]]:
     """Identify fields that can match at most one row on their own."""
-    keys = [
-        key for key in table.constraints
-        if isinstance(key, (PrimaryKeyConstraint, UniqueConstraint))
-    ]
-    keys.extend(index for index in table.indexes if index.unique)
-    return {
-        next(iter(key.columns)) for key in keys if len(key.columns) == 1
-    }
+    return {key[0] for key in unique_keys(table) if len(key) == 1}
 
 
-def build_schema(domains, definitions):
-    for module in MODULES:
-        import_module(f"pcdm.{module}")
-
-    tables = Base.metadata.tables
+def build_schema(domains: dict[str, Domain], definitions: dict[str, str]) -> Schema:
+    tables = load_metadata().tables
     owners = {}
     for domain, info in domains.items():
         for name in info["tables"]:
@@ -52,30 +69,32 @@ def build_schema(domains, definitions):
     sources = {
         mapper.local_table.name: mapper.class_.__module__.replace(".", "/") + ".py"
         for mapper in Base.registry.mappers
+        if isinstance(mapper.local_table, Table)
     }
-    exported = {}
+    exported: dict[str, TableInfo] = {}
     identifiers = set(tables)
     for name, table in sorted(tables.items()):
-        fields = []
+        fields: list[FieldInfo] = []
         unique = unique_columns(table)
         for column in table.columns:
             field_id = f"{name}.{column.name}"
             identifiers.add(field_id)
             # Resolving .column checks both the target table and the target column.
             targets = sorted(
-                f"{key.column.table.name}.{key.column.name}"
-                for key in column.foreign_keys
+                f"{key.column.table.name}.{key.column.name}" for key in column.foreign_keys
             )
-            fields.append({
-                "id": field_id,
-                "name": column.name,
-                "type": str(column.type),
-                "nullable": column.nullable,
-                "primary_key": column.primary_key,
-                "unique": column in unique,
-                "references": targets,
-                "definition": definitions.get(field_id),
-            })
+            fields.append(
+                {
+                    "id": field_id,
+                    "name": column.name,
+                    "type": str(column.type),
+                    "nullable": column.nullable,
+                    "primary_key": column.primary_key,
+                    "unique": column in unique,
+                    "references": targets,
+                    "definition": definitions.get(field_id),
+                }
+            )
         exported[name] = {
             "id": name,
             "domain": owners[name],
@@ -89,13 +108,13 @@ def build_schema(domains, definitions):
     return {"domains": domains, "tables": exported}
 
 
-def write_if_changed(path, content):
+def write_if_changed(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.read_text(encoding="utf-8") != content:
         path.write_text(content, encoding="utf-8")
 
 
-def export_schema():
+def export_schema() -> Schema:
     domains = yaml.safe_load((DOCS / "domains.yaml").read_text(encoding="utf-8"))
     definitions = yaml.safe_load((DOCS / "definitions.yaml").read_text(encoding="utf-8"))
     schema = build_schema(domains, definitions or {})
@@ -109,9 +128,13 @@ def export_schema():
         for item in [table, *table["fields"]]
         if not item["definition"]
     ]
-    write_if_changed(DOCS / "_build/missing-definitions.txt", "".join(f"{key}\n" for key in missing))
-    print(f"{len(schema['domains'])} domains, {len(schema['tables'])} tables, "
-          f"{len(missing)} missing definitions (docs/_build/missing-definitions.txt)")
+    write_if_changed(
+        DOCS / "_build/missing-definitions.txt", "".join(f"{key}\n" for key in missing)
+    )
+    print(
+        f"{len(schema['domains'])} domains, {len(schema['tables'])} tables, "
+        f"{len(missing)} missing definitions (docs/_build/missing-definitions.txt)"
+    )
     return schema
 
 

@@ -1,752 +1,534 @@
-from sqlalchemy import Column, Integer, String
-from sqlalchemy import ForeignKey
-from sqlalchemy.orm import relationship
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pcdm.base import Base
 
+if TYPE_CHECKING:
+    from pcdm.account import AgreementRole, Provider
+    from pcdm.party import PartyRole
+
 
 class Buyer(Base):
-    __tablename__ = 'buyer'
+    __tablename__ = "buyer"
 
-    buyer_id = Column(
-        Integer,
-        primary_key=True
+    buyer_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider", primaryjoin="Buyer.provider_id == Provider.provider_id", back_populates="buyer"
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
-    )
-
-    provider = relationship(
-        'Provider',
-        primaryjoin='Buyer.provider_id == Providmaner.provider_id',
-        back_populates='buyer'
-    )
-
-    def __repr__(self):
-        return "<Buyer(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<Buyer(provider_id='{self.provider_id!s}')>"
 
 
 class HealthCareProvider(Base):
-    __tablename__ = 'health_care_provider'
+    __tablename__ = "health_care_provider"
 
-    health_care_provider_id = Column(
-        Integer,
-        primary_key=True
+    health_care_provider_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="HealthCareProvider.provider_id == Provider.provider_id",
+        back_populates="health_care_provider",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
-    )
-
-    provider = relationship(
-        'Provider',
-        primaryjoin='HealthCareProvider.provider_id == Provider.provider_id',
-        back_populates='health_care_provider'
-    )
-
-    def __repr__(self):
-        return "<HealthCareProvider(" \
-               "provider_id='%s', " \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<HealthCareProvider(provider_id='{self.provider_id!s}', )>"
 
 
 class ThirdPartyAdministrator(Base):
-    __tablename__ = 'third_party_administrator'
+    __tablename__ = "third_party_administrator"
 
-    third_party_administrator_id = Column(
-        Integer,
-        primary_key=True
+    third_party_administrator_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="ThirdPartyAdministrator.provider_id == Provider.provider_id",
+        back_populates="third_party_administrator",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
-    )
-
-    provider = relationship(
-        'Provider',
-        primaryjoin='ThirdPartyAdministrator.provider_id == Provider.provider_id',
-        back_populates='third_party_administrator'
-    )
-
-    def __repr__(self):
-        return "<ThirdPartyAdministrator(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<ThirdPartyAdministrator(provider_id='{self.provider_id!s}')>"
 
 
 class MutualFundProvider(Base):
-    __tablename__ = 'mutual_fund_provider'
+    __tablename__ = "mutual_fund_provider"
 
-    mutual_fund_provider_id = Column(
-        Integer,
-        primary_key=True
+    mutual_fund_provider_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="MutualFundProvider.provider_id == Provider.provider_id",
+        back_populates="mutual_fund_provider",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
-    )
-
-    provider = relationship(
-        'Provider',
-        primaryjoin='MutualFundProvider.provider_id == Provider.provider_id',
-        back_populates='mutual_fund_provider'
-    )
-
-    def __repr__(self):
-        return "<MutualFundProvider(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<MutualFundProvider(provider_id='{self.provider_id!s}')>"
 
 
 class LegalAdviser(Base):
-    __tablename__ = 'legal_adviser'
+    __tablename__ = "legal_adviser"
 
-    legal_adviser_id = Column(
-        Integer,
-        primary_key=True
+    legal_adviser_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="LegalAdviser.provider_id == Provider.provider_id",
+        back_populates="legal_adviser",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
-    )
-
-    provider = relationship(
-        'Provider',
-        primaryjoin='LegalAdviser.provider_id == Provider.provider_id',
-        back_populates='legal_adviser'
-    )
-
-    def __repr__(self):
-        return "<LegalAdviser(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<LegalAdviser(provider_id='{self.provider_id!s}')>"
 
 
 class Contractor(Base):
-    __tablename__ = 'contractor'
+    __tablename__ = "contractor"
 
-    contractor_id = Column(
-        Integer,
-        primary_key=True
+    contractor_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="Contractor.provider_id == Provider.provider_id",
+        back_populates="contractor",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
+    subcontractor: Mapped[list[Subcontractor]] = relationship(
+        "Subcontractor",
+        primaryjoin="Contractor.contractor_id == Subcontractor.contractor_id",
+        back_populates="contractor",
     )
 
-    provider = relationship(
-        'Provider',
-        primaryjoin='Contractor.provider_id == Provider.provider_id',
-        back_populates='contractor'
-    )
-
-    subcontractor = relationship(
-        'Subcontractor',
-        primaryjoin='Contractor.contractor_id == Subcontractor.contractor_id',
-        back_populates='contractor'
-    )
-
-    def __repr__(self):
-        return "<Contractor(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<Contractor(provider_id='{self.provider_id!s}')>"
 
 
 class Subcontractor(Base):
-    __tablename__ = 'subcontractor'
+    __tablename__ = "subcontractor"
 
-    subcontractor_id = Column(
-        Integer,
-        primary_key=True
+    subcontractor_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    contractor_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("contractor.contractor_id")
     )
 
-    contractor_id = Column(
-        Integer,
-        ForeignKey('contractor.contractor_id')
+    contractor: Mapped[Contractor | None] = relationship(
+        "Contractor",
+        primaryjoin="Subcontractor.contractor_id == Contractor.contractor_id",
+        back_populates="subcontractor",
     )
 
-    contractor = relationship(
-        'Contractor',
-        primaryjoin='Subcontractor.contractor_id == Contractor.contractor_id',
-        back_populates='subcontractor'
-    )
-
-    def __repr__(self):
-        return "<Subcontractor(" \
-               "contractor_id='%s'" \
-               ")>" % (
-                   self.contractor_id
-                )
+    def __repr__(self) -> str:
+        return f"<Subcontractor(contractor_id='{self.contractor_id!s}')>"
 
 
 class Auditor(Base):
-    __tablename__ = 'auditor'
+    __tablename__ = "auditor"
 
-    auditor_id = Column(
-        Integer,
-        primary_key=True
+    auditor_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    provider_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("provider.provider_id"))
+
+    provider: Mapped[Provider | None] = relationship(
+        "Provider",
+        primaryjoin="Auditor.provider_id == Provider.provider_id",
+        back_populates="auditor",
     )
 
-    provider_id = Column(
-        Integer,
-        ForeignKey('provider.provider_id')
+    premium_auditor: Mapped[list[PremiumAuditor]] = relationship(
+        "PremiumAuditor",
+        primaryjoin="Auditor.auditor_id == PremiumAuditor.auditor_id",
+        back_populates="auditor",
     )
 
-    provider = relationship(
-        'Provider',
-        primaryjoin='Auditor.provider_id == Provider.provider_id',
-        back_populates='auditor'
-    )
-
-    premium_auditor = relationship(
-        'PremiumAuditor',
-        primaryjoin='Auditor.auditor_id == PremiumAuditor.auditor_id',
-        back_populates='auditor'
-    )
-
-    def __repr__(self):
-        return "<Auditor(" \
-               "provider_id='%s'" \
-               ")>" % (
-                   self.provider_id
-                )
+    def __repr__(self) -> str:
+        return f"<Auditor(provider_id='{self.provider_id!s}')>"
 
 
 class PremiumAuditor(Base):
-    __tablename__ = 'premium_auditor'
+    __tablename__ = "premium_auditor"
 
-    premium_auditor_id = Column(
-        Integer,
-        primary_key=True
+    premium_auditor_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    auditor_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("auditor.auditor_id"))
+
+    auditor: Mapped[Auditor | None] = relationship(
+        "Auditor",
+        primaryjoin="PremiumAuditor.auditor_id == Auditor.auditor_id",
+        back_populates="premium_auditor",
     )
 
-    auditor_id = Column(
-        Integer,
-        ForeignKey('auditor.auditor_id')
-    )
-
-    auditor = relationship(
-        'Auditor',
-        primaryjoin='PremiumAuditor.auditor_id == Auditor.auditor_id',
-        back_populates='premium_auditor'
-    )
-
-    def __repr__(self):
-        return "<PremiumAuditor(" \
-               "auditor_id='%s'" \
-               ")>" % (
-                   self.auditor_id
-                )
+    def __repr__(self) -> str:
+        return f"<PremiumAuditor(auditor_id='{self.auditor_id!s}')>"
 
 
 class StaffRole(Base):
-    __tablename__ = 'staff_role'
+    __tablename__ = "staff_role"
 
-    staff_role_id = Column(
-        Integer,
-        primary_key=True
+    staff_role_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    party_role_code: Mapped[str | None] = mapped_column(
+        String, ForeignKey("party_role.party_role_code")
     )
 
-    party_role_code = Column(
-        String,
-        ForeignKey('party_role.party_role_code')
+    party_role: Mapped[PartyRole | None] = relationship(
+        "PartyRole",
+        primaryjoin="StaffRole.party_role_code == PartyRole.party_role_code",
+        back_populates="staff_role",
     )
 
-    party_role = relationship(
-        'PartyRole',
-        primaryjoin='StaffRole.party_role_code == PartyRole.party_role_code',
-        back_populates='staff_role'
+    accountability: Mapped[list[Accountability]] = relationship(
+        "Accountability",
+        primaryjoin="StaffRole.staff_role_id == Accountability.staff_role_id",
+        back_populates="staff_role",
     )
 
-    accountability = relationship(
-        'Accountability',
-        primaryjoin='StaffRole.staff_role_id == Accountability.staff_role_id',
-        back_populates='staff_role'
+    manager: Mapped[list[Manager]] = relationship(
+        "Manager",
+        primaryjoin="StaffRole.staff_role_id == Manager.staff_role_id",
+        back_populates="staff_role",
     )
 
-    manager = relationship(
-        'Manager',
-        primaryjoin='StaffRole.staff_role_id == Manager.staff_role_id',
-        back_populates='staff_role'
+    team_leader: Mapped[list[TeamLeader]] = relationship(
+        "TeamLeader",
+        primaryjoin="StaffRole.staff_role_id == TeamLeader.staff_role_id",
+        back_populates="staff_role",
     )
 
-    team_leader = relationship(
-        'TeamLeader',
-        primaryjoin='StaffRole.staff_role_id == TeamLeader.staff_role_id',
-        back_populates='staff_role'
+    team_member: Mapped[list[TeamMember]] = relationship(
+        "TeamMember",
+        primaryjoin="StaffRole.staff_role_id == TeamMember.staff_role_id",
+        back_populates="staff_role",
     )
 
-    team_member = relationship(
-        'TeamMember',
-        primaryjoin='StaffRole.staff_role_id == TeamMember.staff_role_id',
-        back_populates='staff_role'
-    )
-
-    def __repr__(self):
-        return "<StaffRole(" \
-               "party_role_code='%s'" \
-               ")>" % (
-                   self.party_role_code
-                )
+    def __repr__(self) -> str:
+        return f"<StaffRole(party_role_code='{self.party_role_code!s}')>"
 
 
 class Accountability(Base):
-    __tablename__ = 'accountability'
+    __tablename__ = "accountability"
 
-    accountability_id = Column(
-        Integer,
-        primary_key=True
+    accountability_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    staff_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("staff_role.staff_role_id")
     )
 
-    staff_role_id = Column(
-        Integer,
-        ForeignKey('staff_role.staff_role_id')
+    staff_role: Mapped[StaffRole | None] = relationship(
+        "StaffRole",
+        primaryjoin="Accountability.staff_role_id == StaffRole.staff_role_id",
+        back_populates="accountability",
     )
 
-    staff_role = relationship(
-        'StaffRole',
-        primaryjoin='Accountability.staff_role_id == StaffRole.staff_role_id',
-        back_populates='accountability'
-    )
-
-    def __repr__(self):
-        return "<Accountability(" \
-               "staff_role_id='%s'" \
-               ")>" % (
-                   self.staff_role_id
-                )
+    def __repr__(self) -> str:
+        return f"<Accountability(staff_role_id='{self.staff_role_id!s}')>"
 
 
 class Manager(Base):
-    __tablename__ = 'manager'
+    __tablename__ = "manager"
 
-    manager_id = Column(
-        Integer,
-        primary_key=True
+    manager_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    staff_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("staff_role.staff_role_id")
     )
 
-    staff_role_id = Column(
-        Integer,
-        ForeignKey('staff_role.staff_role_id')
+    staff_role: Mapped[StaffRole | None] = relationship(
+        "StaffRole",
+        primaryjoin="Manager.staff_role_id == StaffRole.staff_role_id",
+        back_populates="manager",
     )
 
-    staff_role = relationship(
-        'StaffRole',
-        primaryjoin='Manager.staff_role_id == StaffRole.staff_role_id',
-        back_populates='manager'
-    )
-
-    def __repr__(self):
-        return "<Manager(" \
-               "staff_role_id='%s'" \
-               ")>" % (
-                   self.staff_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<Manager(staff_role_id='{self.staff_role_id!s}')>"
 
 
 class TeamLeader(Base):
-    __tablename__ = 'team_leader'
+    __tablename__ = "team_leader"
 
-    team_leader_id = Column(
-        Integer,
-        primary_key=True
+    team_leader_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    staff_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("staff_role.staff_role_id")
     )
 
-    staff_role_id = Column(
-        Integer,
-        ForeignKey('staff_role.staff_role_id')
+    staff_role: Mapped[StaffRole | None] = relationship(
+        "StaffRole",
+        primaryjoin="TeamLeader.staff_role_id == StaffRole.staff_role_id",
+        back_populates="team_leader",
     )
 
-    staff_role = relationship(
-        'StaffRole',
-        primaryjoin='TeamLeader.staff_role_id == StaffRole.staff_role_id',
-        back_populates='team_leader'
-    )
-
-    def __repr__(self):
-        return "<TeamLeader(" \
-               "staff_role_id='%s'" \
-               ")>" % (
-                   self.staff_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<TeamLeader(staff_role_id='{self.staff_role_id!s}')>"
 
 
 class TeamMember(Base):
-    __tablename__ = 'team_member'
+    __tablename__ = "team_member"
 
-    team_member_id = Column(
-        Integer,
-        primary_key=True
+    team_member_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    staff_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("staff_role.staff_role_id")
     )
 
-    staff_role_id = Column(
-        Integer,
-        ForeignKey('staff_role.staff_role_id')
+    staff_role: Mapped[StaffRole | None] = relationship(
+        "StaffRole",
+        primaryjoin="TeamMember.staff_role_id == StaffRole.staff_role_id",
+        back_populates="team_member",
     )
 
-    staff_role = relationship(
-        'StaffRole',
-        primaryjoin='TeamMember.staff_role_id == StaffRole.staff_role_id',
-        back_populates='team_member'
-    )
-
-    def __repr__(self):
-        return "<TeamMember(" \
-               "staff_role_id='%s'" \
-               ")>" % (
-                   self.staff_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<TeamMember(staff_role_id='{self.staff_role_id!s}')>"
 
 
 class Producer(Base):
-    __tablename__ = 'producer'
+    __tablename__ = "producer"
 
-    producer_id = Column(
-        Integer,
-        primary_key=True
+    producer_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    agreement_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("agreement_role.agreement_role_id")
     )
 
-    agreement_role_id = Column(
-        Integer,
-        ForeignKey('agreement_role.agreement_role_id')
+    agreement_role: Mapped[AgreementRole | None] = relationship(
+        "AgreementRole",
+        primaryjoin="Producer.agreement_role_id == AgreementRole.agreement_role_id",
+        back_populates="producer",
     )
 
-    agreement_role = relationship(
-        'AgreementRole',
-        primaryjoin='Producer.agreement_role_id == AgreementRole.agreement_role_id',
-        back_populates='producer'
+    agent: Mapped[list[Agent]] = relationship(
+        "Agent", primaryjoin="Producer.producer_id == Agent.producer_id", back_populates="producer"
     )
 
-    agent = relationship(
-        'Agent',
-        primaryjoin='Producer.producer_id == Agent.producer_id',
-        back_populates='producer'
+    broker: Mapped[list[Broker]] = relationship(
+        "Broker",
+        primaryjoin="Producer.producer_id == Broker.producer_id",
+        back_populates="producer",
     )
 
-    broker = relationship(
-        'Broker',
-        primaryjoin='Producer.producer_id == Broker.producer_id',
-        back_populates='producer'
+    managing_general_agent: Mapped[list[ManagingGeneralAgent]] = relationship(
+        "ManagingGeneralAgent",
+        primaryjoin="Producer.producer_id == ManagingGeneralAgent.producer_id",
+        back_populates="producer",
     )
 
-    managing_general_agent = relationship(
-        'ManagingGeneralAgent',
-        primaryjoin='Producer.producer_id == ManagingGeneralAgent.producer_id',
-        back_populates='producer'
-    )
-
-    def __repr__(self):
-        return "<Producer(" \
-               "agreement_role_id='%s'" \
-               ")>" % (
-                   self.agreement_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<Producer(agreement_role_id='{self.agreement_role_id!s}')>"
 
 
 class Agent(Base):
-    __tablename__ = 'agent'
+    __tablename__ = "agent"
 
-    agent_id = Column(
-        Integer,
-        primary_key=True
+    agent_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    producer_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("producer.producer_id"))
+
+    producer: Mapped[Producer | None] = relationship(
+        "Producer", primaryjoin="Agent.producer_id == Producer.producer_id", back_populates="agent"
     )
 
-    producer_id = Column(
-        Integer,
-        ForeignKey('producer.producer_id')
-    )
-
-    producer = relationship(
-        'Producer',
-        primaryjoin='Agent.producer_id == Producer.producer_id',
-        back_populates='agent'
-    )
-
-    def __repr__(self):
-        return "<Agent(" \
-               "producer_id='%s'" \
-               ")>" % (
-                   self.producer_id
-               )
+    def __repr__(self) -> str:
+        return f"<Agent(producer_id='{self.producer_id!s}')>"
 
 
 class Broker(Base):
-    __tablename__ = 'broker'
+    __tablename__ = "broker"
 
-    broker_id = Column(
-        Integer,
-        primary_key=True
+    broker_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    producer_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("producer.producer_id"))
+
+    producer: Mapped[Producer | None] = relationship(
+        "Producer",
+        primaryjoin="Broker.producer_id == Producer.producer_id",
+        back_populates="broker",
     )
 
-    producer_id = Column(
-        Integer,
-        ForeignKey('producer.producer_id')
-    )
-
-    producer = relationship(
-        'Producer',
-        primaryjoin='Broker.producer_id == Producer.producer_id',
-        back_populates='broker'
-    )
-
-    def __repr__(self):
-        return "<Broker(" \
-               "producer_id='%s'" \
-               ")>" % (
-                   self.producer_id
-               )
+    def __repr__(self) -> str:
+        return f"<Broker(producer_id='{self.producer_id!s}')>"
 
 
 class ManagingGeneralAgent(Base):
-    __tablename__ = 'managing_general_agent'
+    __tablename__ = "managing_general_agent"
 
-    managing_general_agent_id = Column(
-        Integer,
-        primary_key=True
+    managing_general_agent_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    producer_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("producer.producer_id"))
+
+    producer: Mapped[Producer | None] = relationship(
+        "Producer",
+        primaryjoin="ManagingGeneralAgent.producer_id == Producer.producer_id",
+        back_populates="managing_general_agent",
     )
 
-    producer_id = Column(
-        Integer,
-        ForeignKey('producer.producer_id')
-    )
-
-    producer = relationship(
-        'Producer',
-        primaryjoin='ManagingGeneralAgent.producer_id == Producer.producer_id',
-        back_populates='managing_general_agent'
-    )
-
-    def __repr__(self):
-        return "<ManagingGeneralAgent(" \
-               "producer_id='%s'" \
-               ")>" % (
-                   self.producer_id
-               )
+    def __repr__(self) -> str:
+        return f"<ManagingGeneralAgent(producer_id='{self.producer_id!s}')>"
 
 
 class Supplier(Base):
-    __tablename__ = 'supplier'
+    __tablename__ = "supplier"
 
-    supplier_id = Column(
-        Integer,
-        primary_key=True
+    supplier_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    agreement_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("agreement_role.agreement_role_id")
     )
 
-    agreement_role_id = Column(
-        Integer,
-        ForeignKey('agreement_role.agreement_role_id')
+    agreement_role: Mapped[AgreementRole | None] = relationship(
+        "AgreementRole",
+        primaryjoin="Supplier.agreement_role_id == AgreementRole.agreement_role_id",
+        back_populates="supplier",
     )
 
-    agreement_role = relationship(
-        'AgreementRole',
-        primaryjoin='Supplier.agreement_role_id == AgreementRole.agreement_role_id',
-        back_populates='supplier'
-    )
-
-    def __repr__(self):
-        return "<Supplier(" \
-               "agreement_role_id='%s'" \
-               ")>" % (
-                   self.agreement_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<Supplier(agreement_role_id='{self.agreement_role_id!s}')>"
 
 
 class ChannelRole(Base):
-    __tablename__ = 'channel_role'
+    __tablename__ = "channel_role"
 
-    channel_role_id = Column(
-        Integer,
-        primary_key=True
+    channel_role_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    agreement_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("agreement_role.agreement_role_id")
     )
 
-    agreement_role_id = Column(
-        Integer,
-        ForeignKey('agreement_role.agreement_role_id')
+    agreement_role: Mapped[AgreementRole | None] = relationship(
+        "AgreementRole",
+        primaryjoin="ChannelRole.agreement_role_id == AgreementRole.agreement_role_id",
+        back_populates="channel_role",
     )
 
-    agreement_role = relationship(
-        'AgreementRole',
-        primaryjoin='ChannelRole.agreement_role_id == AgreementRole.agreement_role_id',
-        back_populates='channel_role'
-    )
-
-    def __repr__(self):
-        return "<ChannelRole(" \
-               "agreement_role_id='%s'" \
-               ")>" % (
-                   self.agreement_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<ChannelRole(agreement_role_id='{self.agreement_role_id!s}')>"
 
 
 class ServiceProvider(Base):
-    __tablename__ = 'service_provider'
+    __tablename__ = "service_provider"
 
-    service_provider_id = Column(
-        Integer,
-        primary_key=True
+    service_provider_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    agreement_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("agreement_role.agreement_role_id")
     )
 
-    agreement_role_id = Column(
-        Integer,
-        ForeignKey('agreement_role.agreement_role_id')
+    agreement_role: Mapped[AgreementRole | None] = relationship(
+        "AgreementRole",
+        primaryjoin="ServiceProvider.agreement_role_id == AgreementRole.agreement_role_id",
+        back_populates="service_provider",
     )
 
-    agreement_role = relationship(
-        'AgreementRole',
-        primaryjoin='ServiceProvider.agreement_role_id == AgreementRole.agreement_role_id',
-        back_populates='service_provider'
-    )
-
-    def __repr__(self):
-        return "<ServiceProvider(" \
-               "agreement_role_id='%s'" \
-               ")>" % (
-                   self.agreement_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<ServiceProvider(agreement_role_id='{self.agreement_role_id!s}')>"
 
 
 class FinancialInterestRole(Base):
-    __tablename__ = 'financial_interest_role'
+    __tablename__ = "financial_interest_role"
 
-    financial_interest_role_id = Column(
-        Integer,
-        primary_key=True
+    financial_interest_role_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    agreement_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("agreement_role.agreement_role_id")
     )
 
-    agreement_role_id = Column(
-        Integer,
-        ForeignKey('agreement_role.agreement_role_id')
+    agreement_role: Mapped[AgreementRole | None] = relationship(
+        "AgreementRole",
+        primaryjoin="FinancialInterestRole.agreement_role_id == AgreementRole.agreement_role_id",
+        back_populates="financial_interest_role",
     )
 
-    agreement_role = relationship(
-        'AgreementRole',
-        primaryjoin='FinancialInterestRole.agreement_role_id == AgreementRole.agreement_role_id',
-        back_populates='financial_interest_role'
+    insured: Mapped[list[Insured]] = relationship(
+        "Insured",
+        primaryjoin="FinancialInterestRole.financial_interest_role_id == Insured.financial_interest_role_id",
+        back_populates="financial_interest_role",
     )
 
-    insured = relationship(
-        'Insured',
-        primaryjoin='FinancialInterestRole.financial_interest_role_id == Insured.financial_interest_role_id',
-        back_populates='financial_interest_role'
+    insurer: Mapped[list[Insurer]] = relationship(
+        "Insurer",
+        primaryjoin="FinancialInterestRole.financial_interest_role_id == Insurer.financial_interest_role_id",
+        back_populates="financial_interest_role",
     )
 
-    insurer = relationship(
-        'Insurer',
-        primaryjoin='FinancialInterestRole.financial_interest_role_id == Insurer.financial_interest_role_id',
-        back_populates='financial_interest_role'
+    additional_interest: Mapped[list[AdditionalInterest]] = relationship(
+        "AdditionalInterest",
+        primaryjoin="FinancialInterestRole.financial_interest_role_id == AdditionalInterest.financial_interest_role_id",
+        back_populates="financial_interest_role",
     )
 
-    additional_interest = relationship(
-        'AdditionalInterest',
-        primaryjoin='FinancialInterestRole.financial_interest_role_id == AdditionalInterest.financial_interest_role_id',
-        back_populates='financial_interest_role'
-    )
-
-    def __repr__(self):
-        return "<FinancialInterestRole(" \
-               "agreement_role_id='%s'" \
-               ")>" % (
-                   self.agreement_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<FinancialInterestRole(agreement_role_id='{self.agreement_role_id!s}')>"
 
 
 class Insured(Base):
-    __tablename__ = 'insured'
+    __tablename__ = "insured"
 
-    insured_id = Column(
-        Integer,
-        primary_key=True
+    insured_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    financial_interest_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("financial_interest_role.financial_interest_role_id")
     )
 
-    financial_interest_role_id = Column(
-        Integer,
-        ForeignKey('financial_interest_role.financial_interest_role_id')
+    financial_interest_role: Mapped[FinancialInterestRole | None] = relationship(
+        "FinancialInterestRole",
+        primaryjoin="Insured.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id",
+        back_populates="insured",
     )
 
-    financial_interest_role = relationship(
-        'FinancialInterestRole',
-        primaryjoin='Insured.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id',
-        back_populates='insured'
-    )
-
-    def __repr__(self):
-        return "<Insured(" \
-               "financial_interest_role_id='%s'" \
-               ")>" % (
-                   self.financial_interest_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<Insured(financial_interest_role_id='{self.financial_interest_role_id!s}')>"
 
 
 class Insurer(Base):
-    __tablename__ = 'insurer'
+    __tablename__ = "insurer"
 
-    insurer_id = Column(
-        Integer,
-        primary_key=True
+    insurer_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    financial_interest_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("financial_interest_role.financial_interest_role_id")
     )
 
-    financial_interest_role_id = Column(
-        Integer,
-        ForeignKey('financial_interest_role.financial_interest_role_id')
+    financial_interest_role: Mapped[FinancialInterestRole | None] = relationship(
+        "FinancialInterestRole",
+        primaryjoin="Insurer.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id",
+        back_populates="insurer",
     )
 
-    financial_interest_role = relationship(
-        'FinancialInterestRole',
-        primaryjoin='Insurer.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id',
-        back_populates='insurer'
-    )
-
-    def __repr__(self):
-        return "<Insurer(" \
-               "financial_interest_role_id='%s'" \
-               ")>" % (
-                   self.financial_interest_role_id
-               )
+    def __repr__(self) -> str:
+        return f"<Insurer(financial_interest_role_id='{self.financial_interest_role_id!s}')>"
 
 
 class AdditionalInterest(Base):
-    __tablename__ = 'additional_interest'
+    __tablename__ = "additional_interest"
 
-    additional_interest_id = Column(
-        Integer,
-        primary_key=True
+    additional_interest_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    financial_interest_role_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("financial_interest_role.financial_interest_role_id")
     )
 
-    financial_interest_role_id = Column(
-        Integer,
-        ForeignKey('financial_interest_role.financial_interest_role_id')
+    financial_interest_role: Mapped[FinancialInterestRole | None] = relationship(
+        "FinancialInterestRole",
+        primaryjoin="AdditionalInterest.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id",
+        back_populates="additional_interest",
     )
 
-    financial_interest_role = relationship(
-        'FinancialInterestRole',
-        primaryjoin='AdditionalInterest.financial_interest_role_id == FinancialInterestRole.financial_interest_role_id',
-        back_populates='additional_interest'
-    )
-
-    def __repr__(self):
-        return "<AdditionalInterest(" \
-               "financial_interest_role_id='%s'" \
-               ")>" % (
-                   self.financial_interest_role_id
-               )
+    def __repr__(self) -> str:
+        return (
+            "<AdditionalInterest("
+            f"financial_interest_role_id='{self.financial_interest_role_id!s}')>"
+        )

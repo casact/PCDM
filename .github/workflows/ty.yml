@@ -1,0 +1,25 @@
+name: ty
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ty:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+      - name: Install development tools and database drivers
+        run: uv sync --locked --all-groups --all-extras
+      - name: Type-check the package, documentation and tests
+        run: uv run --no-sync ty check --error-on-warning --output-format github

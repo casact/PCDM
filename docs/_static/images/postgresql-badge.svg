@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="95" height="20" viewBox="0 0 95 20" role="img" aria-label="PostgreSQL">
+  <title>PostgreSQL</title>
+  <linearGradient id="shade" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="edge">
+    <rect width="95" height="20" rx="3"/>
+  </clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="95" height="20" fill="#2765A1"/>
+    <rect width="22" height="20" fill="#555"/>
+    <rect width="95" height="20" fill="url(#shade)"/>
+  </g>
+  <image x="4" y="3" width="14" height="14" href="data:image/png;base64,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"/>
+  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="58.5" y="15" textLength="63" fill="#010101" opacity=".3" aria-hidden="true">PostgreSQL</text>
+    <text x="58.5" y="14" textLength="63" fill="#fff">PostgreSQL</text>
+  </g>
+</svg>

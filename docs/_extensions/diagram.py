@@ -4,22 +4,62 @@ import json
 import shutil
 import subprocess
 from html import escape
+from types import MappingProxyType
+from typing import NotRequired, TypedDict
+from weakref import WeakKeyDictionary
 
 import yaml
 from docutils import nodes
 from docutils.parsers.rst import directives
+from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective, SphinxRole
 
 from .dictionary import generate_pages
-from .schema_exporter import DOCS, export_schema
+from .schema_exporter import DOCS, Schema, TableInfo, export_schema
 
 
-def initialize(app):
-    app.pcdm_schema = export_schema()
-    generate_pages(app.pcdm_schema)
+class Concept(TypedDict):
+    name: str
+    kind: str
+    description: str
+    tables: list[str]
+    box: list[int]
+    grid_box: list[int]
+    category_box: list[int]
 
 
-def conceptual_model(tables):
+class Link(TypedDict):
+    entities: list[str]
+    description: str
+    color: str
+    ends: list[str]
+    points: list[list[int]]
+    grid_points: list[list[int]]
+    category_points: list[list[int]]
+    dashed: NotRequired[bool]
+    label: NotRequired[str]
+    label_at: NotRequired[list[int]]
+    grid_label_at: NotRequired[list[int]]
+    category_label_at: NotRequired[list[int]]
+
+
+class ConceptualModel(TypedDict):
+    version: str
+    overview: str
+    concepts: dict[str, Concept]
+    relationships: list[Link]
+
+
+_schemas: WeakKeyDictionary[Sphinx, Schema] = WeakKeyDictionary()
+
+
+def initialize(app: Sphinx) -> None:
+    schema = export_schema()
+    _schemas[app] = schema
+    generate_pages(schema)
+
+
+def conceptual_model(tables: dict[str, TableInfo]) -> ConceptualModel:
     model = yaml.safe_load((DOCS / "concepts.yaml").read_text(encoding="utf-8"))
     concepts = model["concepts"]
     for key, concept in concepts.items():
@@ -35,12 +75,14 @@ def conceptual_model(tables):
     return model
 
 
-def concept_fallback(model):
+def concept_fallback(model: ConceptualModel) -> str:
     """Keep the same concepts and relationships available without JavaScript."""
     sections = [
-        f"<strong>Version {escape(model['version'])}</strong>"
-        f"<p>{escape(model['overview'])}</p>"
-        "<p>Expand a concept to read its definition and relationships.</p>"
+        (
+            f"<strong>Version {escape(model['version'])}</strong>"
+            f"<p>{escape(model['overview'])}</p>"
+            "<p>Expand a concept to read its definition and relationships.</p>"
+        )
     ]
     for key, concept in model["concepts"].items():
         links = "".join(
@@ -56,9 +98,9 @@ def concept_fallback(model):
 
 
 class DiagramLink(SphinxRole):
-    def run(self):
+    def run(self) -> tuple[list[nodes.Node], list[nodes.system_message]]:
         builder = self.env.app.builder
-        schema = self.env.app.pcdm_schema
+        schema = _schemas[self.env.app]
         domain = schema["tables"][self.text]["domain"]
         url = builder.get_relative_uri(self.env.docname, f"model/{domain}")
         label = f"View in {schema['domains'][domain]['name']} diagram"
@@ -66,29 +108,39 @@ class DiagramLink(SphinxRole):
 
 
 class Diagram(SphinxDirective):
-    option_spec = {
-        "domain": directives.unchanged_required,
-        "height": directives.length_or_percentage_or_unitless,
-        "static": directives.flag,
-    }
+    option_spec = MappingProxyType(
+        {
+            "domain": directives.unchanged_required,
+            "height": directives.length_or_percentage_or_unitless,
+            "static": directives.flag,
+        }
+    )
 
-    def preview(self, model):
+    def preview(self, model: ConceptualModel) -> list[nodes.Node]:
         frontend = DOCS / "frontend"
-        for source in ("preview.mjs", "src/ConceptDrawing.tsx", "src/Cardinality.tsx", "src/conceptLayout.ts"):
+        for source in (
+            "preview.mjs",
+            "src/ConceptDrawing.tsx",
+            "src/Cardinality.tsx",
+            "src/conceptLayout.ts",
+        ):
             self.env.note_dependency(f"frontend/{source}")
-        # Keep the README diagram available for builds without the frontend.
-        if not (shutil.which("node") and (frontend / "node_modules/vite").is_dir()
-                and (DOCS / "_static/explorer/app.css").is_file()):
-            return [nodes.image(uri="pcdmcdm.png", alt=model["overview"])]
+        # Use the saved explorer preview for builds without the frontend.
+        if not (
+            shutil.which("node")
+            and (frontend / "node_modules/vite").is_dir()
+            and (DOCS / "_static/explorer/app.css").is_file()
+        ):
+            return [nodes.image(uri="conceptual-model-preview.png", alt=model["overview"])]
         html = subprocess.check_output(
             ["node", "preview.mjs"], cwd=frontend, input=json.dumps(model), encoding="utf-8"
         )
         self.env.metadata[self.env.docname]["pcdm_preview"] = True
         return [nodes.raw("", html, format="html")]
 
-    def run(self):
+    def run(self) -> list[nodes.Node]:
         domain = self.options.get("domain")
-        schema = self.env.app.pcdm_schema
+        schema = _schemas[self.env.app]
         domains = schema["domains"]
         if domain != "conceptual" and domain not in domains:
             raise self.error(f"Unknown subject area: {domain}")
@@ -99,8 +151,7 @@ class Diagram(SphinxDirective):
             self.env.note_dependency(f"_static/explorer/{asset}")
         builder = self.env.app.builder
         urls = {
-            slug: builder.get_relative_uri(self.env.docname, f"model/{slug}")
-            for slug in domains
+            slug: builder.get_relative_uri(self.env.docname, f"model/{slug}") for slug in domains
         }
         model_attr = ""
         if domain == "conceptual":
@@ -111,7 +162,9 @@ class Diagram(SphinxDirective):
                 return self.preview(model)
             model_attr = f'data-model="{escape(json.dumps(model))}" '
             fallback = concept_fallback(model)
-            entries_for = {name for concept in model["concepts"].values() for name in concept["tables"]}
+            entries_for = {
+                name for concept in model["concepts"].values() for name in concept["tables"]
+            }
         else:
             dictionary = builder.get_relative_uri(self.env.docname, f"dictionary/areas/{domain}")
             fallback = f'<a href="{escape(dictionary)}">Browse the {escape(domains[domain]["name"])} tables</a>'
@@ -128,12 +181,18 @@ class Diagram(SphinxDirective):
             f'<div class="pcdm-diagram" data-domain="{domain}" {model_attr}'
             f'data-entries="{escape(json.dumps(entries))}" '
             f'data-pages="{escape(json.dumps(urls))}" style="--diagram-height:{height}">'
-            f'{fallback}</div>'
+            f"{fallback}</div>"
         )
         return [nodes.raw("", html, format="html")]
 
 
-def add_assets(app, pagename, templatename, context, doctree):
+def add_assets(
+    app: Sphinx,
+    pagename: str,
+    templatename: str,
+    context: dict[str, object],
+    doctree: nodes.document | None,
+) -> None:
     metadata = app.env.metadata.get(pagename, {})
     interactive = metadata.get("pcdm_diagram") and (DOCS / "_static/explorer/app.js").is_file()
     if interactive or metadata.get("pcdm_preview"):
@@ -142,7 +201,7 @@ def add_assets(app, pagename, templatename, context, doctree):
         app.add_js_file("explorer/app.js", type="module")
 
 
-def setup(app):
+def setup(app: Sphinx) -> dict[str, bool]:
     app.connect("builder-inited", initialize)
     app.connect("html-page-context", add_assets)
     app.add_directive("pcdm-diagram", Diagram)
