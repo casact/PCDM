@@ -1,0 +1,181 @@
+/* CAS PyData theme, adapted from https://casact.github.io/_static/css/custom.css.
+   Local Latin web fonts from @fontsource-variable/montserrat 5.3.1 and
+   @fontsource-variable/source-sans-3 5.3.2. Licenses are in fonts/. */
+@font-face {
+  font-family: "Montserrat";
+  src: url("fonts/montserrat-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("fonts/montserrat-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --cas-navy: #002d72;
+  --cas-navy-dark: #0c2340;
+  --cas-navy-darker: #142345;
+  --cas-gold: #ffb81c;
+  --cas-blue-light: #74d2e7;
+  --cas-blue-pale: #e2f4f6;
+  --cas-cream: #f0ece8;
+  --pst-font-family-base: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --pst-font-family-heading: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+}
+
+html[data-theme] {
+  color-scheme: light;
+  --cas-heading: var(--cas-navy);
+  --cas-tint: var(--cas-blue-pale);
+  --cas-canvas: #f5f8fb;
+  --cas-line: #ccd5e1;
+  --pst-header-height: 2.75rem;
+  --pst-color-primary: var(--cas-navy);
+  --pst-color-secondary: var(--cas-gold);
+  --pst-color-accent: var(--cas-gold);
+  --pst-color-link: var(--cas-navy);
+  --pst-color-link-hover: var(--cas-navy-dark);
+  --pst-color-inline-code: var(--cas-navy-darker);
+  --pst-color-surface: #fff;
+  --pst-color-on-background: #fff;
+  --pst-color-background: #fff;
+  --pst-color-text-base: #1c2531;
+  --pst-color-text-muted: #48566b;
+  --pst-color-border: var(--cas-cream);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cas-heading: #e4f2ff;
+  --cas-tint: #193754;
+  --cas-canvas: #0b1727;
+  --cas-line: #425875;
+  --pst-color-primary: var(--cas-blue-light);
+  --pst-color-link: var(--cas-blue-light);
+  --pst-color-link-hover: var(--cas-gold);
+  --pst-color-inline-code: #b8e8f5;
+  --pst-color-background: #101e31;
+  --pst-color-surface: #192b43;
+  --pst-color-on-background: #192b43;
+  --pst-color-text-base: #e4edf7;
+  --pst-color-text-muted: #b2c3d7;
+  --pst-color-border: #354b66;
+}
+
+.pcdm-color-mode[aria-pressed="false"] .fa-sun,
+.pcdm-color-mode[aria-pressed="true"] .fa-moon { display: none; }
+
+body { font-family: var(--pst-font-family-base); }
+h1, h2, h3, h4, h5, h6, .bd-toc-item, .sidebar-primary-item {
+  font-family: var(--pst-font-family-heading);
+}
+h1, h2, h3 { color: var(--cas-heading); font-weight: 700; }
+.bd-article a:hover { text-decoration-color: var(--cas-gold); text-decoration-thickness: 3px; }
+
+.bd-header {
+  background-color: var(--cas-navy) !important;
+  box-shadow: none;
+}
+.bd-header .bd-header__inner {
+  padding-block: 0.4rem;
+  min-height: 0;
+  overflow: visible;
+}
+.bd-header .navbar-brand.logo {
+  padding-block: 0;
+  min-height: 0;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+}
+.bd-header .navbar-header-items__start,
+.bd-header .navbar-header-items__start .navbar-item { overflow: visible; }
+.bd-header .navbar-brand img {
+  height: auto !important;
+  max-height: 5rem;
+  width: auto;
+}
+.bd-header .nav-link, .bd-header .pst-navbar-icon { color: white !important; }
+.bd-header .nav-link:hover,
+.bd-header .pst-navbar-icon:hover,
+.bd-header .navbar-nav > .active > .nav-link,
+.bd-header .bd-navbar-elements .nav-link[href="#"],
+.bd-header .nav-link[aria-current="page"] { color: var(--cas-gold) !important; }
+.bd-header .navbar-nav > .active > .nav-link { font-weight: 600; }
+.bd-header .bd-navbar-elements .nav-item:first-child .nav-link {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-right: 2rem;
+}
+.bd-header :focus-visible { outline-color: var(--cas-gold); }
+@media (max-width: 24rem) {
+  .bd-header .navbar-brand img { max-height: 3.75rem; }
+}
+
+.btn-primary, .pcdm-toolbar button {
+  background: var(--cas-navy);
+  color: white;
+  border-color: var(--cas-navy);
+  font-weight: 600;
+}
+.btn-primary:hover, .pcdm-toolbar button:hover, .pcdm-toolbar button[aria-pressed="true"] {
+  background: var(--cas-gold);
+  color: var(--cas-navy-dark);
+  border-color: var(--cas-gold);
+}
+.pcdm-explorer {
+  --line: var(--cas-line);
+  --pst-color-surface: var(--cas-canvas);
+  border-top: 3px solid var(--pst-color-primary);
+  border-radius: 0.375rem;
+}
+.pcdm-toolbar select { border-color: var(--line); }
+.pcdm-card.active header { background: var(--cas-tint); }
+html[data-theme="dark"] .pcdm-link[data-color="blue"] { color: #91bcff; }
+html[data-theme="dark"] .pcdm-link[data-color="red"] { color: #ff999b; }
+html[data-theme="dark"] .pcdm-canvas .react-flow {
+  --xy-controls-button-background-color-hover: var(--cas-tint);
+  --xy-controls-button-border-color: var(--cas-line);
+  --xy-background-pattern-dots-color: var(--cas-line);
+}
+
+/* Subject area lists and field tables follow the CAS Projects table. */
+.bd-article .table {
+  --bs-table-bg: var(--pst-color-background);
+  --bs-table-color: var(--pst-color-text-base);
+  --bs-table-border-color: var(--pst-color-border);
+  font-size: 0.95rem;
+}
+.bd-article .table > thead > tr > th {
+  background: var(--cas-navy);
+  color: white;
+  font-family: var(--pst-font-family-heading);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bd-article .table th:first-child { border-top-left-radius: 0.25rem; }
+.bd-article .table th:last-child { border-top-right-radius: 0.25rem; }
+.bd-article .table > tbody > tr:hover > td { background-color: var(--cas-tint); }
+.bd-article .table td, .bd-article .table th { padding: 0.6rem 0.75rem; }
+.bd-article .table a { font-weight: 600; }
+.bd-footer { background: var(--cas-navy-dark); color: white; }
+.bd-footer:not(:has(*)) { display: none; }
+.bd-footer a { color: var(--cas-blue-light); }
+.bd-footer a:hover { color: var(--cas-gold); }

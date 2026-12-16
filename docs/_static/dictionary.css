@@ -1,0 +1,29 @@
+/* Keep qualified field names readable in the narrow dictionary layout. */
+.pcdm-fields td a,
+.pcdm-fields td code .pre {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pcdm-fields td:first-child,
+.pcdm-fields td:last-child {
+  min-width: 10rem;
+}
+
+.bd-article h1,
+.bd-article dt,
+.bd-article li a.reference.internal,
+.bd-article dd,
+.bd-article .toctree-wrapper {
+  overflow-wrap: anywhere;
+}
+
+.bd-article dt code .pre {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .bd-article:has(.pcdm-fields) h1 { font-size: clamp(1.5rem, 6vw, 2.25rem); }
+  .bd-article:has(.pcdm-fields) h2 { font-size: 1.375rem; }
+}

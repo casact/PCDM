@@ -1,0 +1,333 @@
+party:
+  start: person
+  name: Party
+  description: People, organizations, households and their contact information.
+  tables:
+    - communication_identity
+    - geographic_location
+    - grouping
+    - household
+    - household_person
+    - household_person_role
+    - legal_jurisdiction
+    - legal_jurisdiction_party_identity
+    - organization
+    - party
+    - party_communication
+    - party_preference
+    - party_relationship
+    - party_relationship_role
+    - party_role
+    - person
+    - person_profession
+
+account-and-agreement:
+  start: account_agreement
+  name: Account and Agreement
+  description: Accounts, contracts and the parties bound by them.
+  tables:
+    - account
+    - account_agreement
+    - account_party_role
+    - account_provider
+    - account_role
+    - agency_contract
+    - agreement
+    - agreement_party_role
+    - auto_repair_shop_contract
+    - brokerage_contract
+    - commercial_agreement
+    - commutation_agreement
+    - customer
+    - derivative_contract
+    - financial_account_agreement
+    - financial_adviser
+    - financial_analyst
+    - financial_service
+    - group_agreement
+    - individual_agreement
+    - insured_account
+    - intermediary_agreement
+    - prospect
+    - provider
+    - provider_agreement
+    - reinsurance_agreement
+    - staffing_agreement
+
+policy:
+  start: policy_coverage_detail
+  name: Policy
+  description: Policies, forms, coverage details, limits and deductibles.
+  tables:
+    - location_address
+    - physical_location
+    - policy
+    - policy_amount
+    - policy_coverage_detail
+    - policy_coverage_part
+    - policy_deductible
+    - policy_event
+    - policy_form
+    - policy_limit
+    - policy_relationship
+
+claim:
+  start: claim_coverage
+  name: Claim
+  description: Reported losses, related coverage, settlement offers and disputes.
+  tables:
+    - arbitration
+    - arbitration_party_role
+    - catastrophe
+    - claim
+    - claim_amount
+    - claim_arbitration
+    - claim_coverage
+    - claim_folder
+    - claim_folder_document
+    - claim_litigation
+    - claim_offer
+    - court_jurisdiction
+    - litigation
+    - litigation_party_role
+    - occurrence
+
+assessment:
+  start: claim_assessment
+  name: Assessment
+  description: Appraisals, credit ratings, risk scores and other evaluations.
+  tables:
+    - agreement_assessment
+    - approval
+    - assessment
+    - assessment_party_role
+    - assessment_result
+    - channel_score
+    - claim_assessment
+    - claim_evaluation_result
+    - credit_rating
+    - customer_score
+    - demographic_score
+    - financial_services_assessment
+    - financial_valuation
+    - fraud_assessment
+    - medical_condition
+    - object_assessment
+    - other_assessment_result
+    - party_assessment
+    - physical_object_assessment
+    - place_assessment
+    - risk_factor_score
+    - underwriting_assignment
+
+agreement-role:
+  start: producer
+  name: Agreement Role
+  description: Roles such as insured, insurer, broker and service provider.
+  tables:
+    - accountability
+    - additional_interest
+    - agent
+    - agreement_role
+    - auditor
+    - broker
+    - buyer
+    - channel_role
+    - contractor
+    - financial_interest_role
+    - health_care_provider
+    - insured
+    - insurer
+    - legal_adviser
+    - manager
+    - managing_general_agent
+    - mutual_fund_provider
+    - premium_auditor
+    - producer
+    - service_provider
+    - subcontractor
+    - supplier
+    - team_leader
+    - team_member
+    - third_party_administrator
+
+claim-role:
+  start: adjuster
+  name: Claim Role
+  description: Claimants, witnesses, adjusters and other participants in a claim.
+  tables:
+    - adjuster
+    - attorney
+    - claim_administrator
+    - claim_examiner
+    - claim_expert
+    - claim_fraud_examiner
+    - claim_legal_expert
+    - claim_party_role
+    - claim_representative
+    - claim_role
+    - claim_witness
+    - claimant
+    - claimee
+    - driver
+    - independent_adjuster
+    - inhouse_adjuster
+    - inpatient
+    - loss_payee
+    - outpatient
+    - patient
+    - public_adjuster
+    - victim
+
+staffing-role:
+  start: staff_position_assignment
+  name: Staffing Role
+  description: Positions, work assignments and employment agreements.
+  tables:
+    - consultant_contract
+    - employment_agreement
+    - staff
+    - staff_classification
+    - staff_position
+    - staff_position_assignment
+    - staff_role
+    - staff_work_assignment
+    - staffing_organization
+    - third_party_staffing_agreement
+
+party-subtype:
+  start: organization_unit
+  name: Party Subtype
+  description: Types of organizations, business units, groups and teams.
+  tables:
+    - administrative_organization_unit
+    - branch_office
+    - department
+    - field_organization_unit
+    - for_profit_organization
+    - government_organization
+    - not_for_profit_organization
+    - organization_unit
+    - professional_group
+    - project
+    - regional_office
+    - team
+    - territory
+
+insurable-object:
+  start: automobile
+  name: Insurable Object
+  description: Vehicles, buildings and other subjects of insurance.
+  tables:
+    - animal
+    - automobile
+    - boat
+    - body_object
+    - bus
+    - combination_structure
+    - combine
+    - commercial_structure
+    - construction_vehicle
+    - dwelling
+    - farm_equipment
+    - freight_group
+    - household_content
+    - insurable_object
+    - insurable_object_party_role
+    - manufactured_object
+    - milking_machine
+    - mobile_home
+    - motorcycle
+    - property_in_transit
+    - recreational_vehicle
+    - residential_structure
+    - scheduled_item
+    - structure
+    - tractor
+    - trailer
+    - transportation_class
+    - truck
+    - van
+    - vehicle
+    - watercraft
+    - workers_comp_class
+
+money:
+  start: claim_payment
+  name: Money
+  description: Premiums, reserves, payments and recoveries.
+  tables:
+    - assumed_claim_amount
+    - assumed_policy_amount
+    - ceded_claim_amount
+    - ceded_policy_amount
+    - claim_payment
+    - claim_reserve
+    - credit_claim_amount
+    - credit_policy_amount
+    - debit_claim_amount
+    - debit_policy_amount
+    - deductible_recovery
+    - direct_claim_amount
+    - direct_policy_amount
+    - expense_payment
+    - expense_recovery
+    - expense_reserve
+    - fee
+    - loss_payment
+    - loss_recovery
+    - loss_reserve
+    - premium
+    - recovery
+    - reinsurance_recovery
+    - salvage
+    - subrogation
+    - surcharge
+    - tax
+
+event:
+  start: cancel
+  name: Event
+  description: Business and life events, from a quote to a renewal.
+  tables:
+    - audit
+    - binding
+    - business_event
+    - cancel
+    - claim_event
+    - endorsement
+    - event
+    - flat
+    - full_term
+    - life_event
+    - mid_term
+    - new_business
+    - pre_qualification
+    - pro_rata
+    - quote
+    - reinstatement
+    - renewal
+    - short_rate
+
+product:
+  start: product_coverage
+  name: Product
+  description: Lines of business, coverage types and the markets where products are offered.
+  tables:
+    - company
+    - company_jurisdiction
+    - coverage
+    - coverage_group
+    - coverage_level
+    - coverage_limit_type
+    - coverage_part
+    - coverage_type
+    - insurance_class
+    - line_of_business
+    - line_of_business_group
+    - product
+    - product_coverage
+    - product_license
+    - rating_territory
+    - rating_territory_geographic_location
+    - state
