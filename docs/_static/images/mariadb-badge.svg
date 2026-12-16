@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="20" viewBox="0 0 76 20" role="img" aria-label="MariaDB">
+  <title>MariaDB</title>
+  <linearGradient id="shade" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="edge">
+    <rect width="76" height="20" rx="3"/>
+  </clipPath>
+  <g clip-path="url(#edge)">
+    <rect width="76" height="20" fill="#2765A1"/>
+    <rect width="22" height="20" fill="#555"/>
+    <rect width="76" height="20" fill="url(#shade)"/>
+  </g>
+  <g fill="#fff">
+    <ellipse cx="11" cy="5.5" rx="6" ry="2.5"/>
+    <path d="M5 7.5Q11 11.5 17 7.5V10a6 2.5 0 0 1-12 0Z"/>
+    <path d="M5 12Q11 16 17 12V14.5a6 2.5 0 0 1-12 0Z"/>
+  </g>
+  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="49" y="15" textLength="44" fill="#010101" opacity=".3" aria-hidden="true">MariaDB</text>
+    <text x="49" y="14" textLength="44" fill="#fff">MariaDB</text>
+  </g>
+</svg>

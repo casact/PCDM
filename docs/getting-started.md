@@ -5,17 +5,15 @@
 To explore the schema without installing anything, open the
 [data model](model/index.rst) or [data dictionary](dictionary/index.rst).
 
-To try the query below, clone the repository and run the deployment script
-in a Python virtual environment. It creates the tables in `pcdm.db` in the
-current directory. The script does not load sample records.
+To try the query below, install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and clone the repository. uv manages Python and the virtual environment.
+Leave `PCDM_DATABASE_URL` unset to create `pcdm.db` in the current directory.
 
 ```sh
-git clone https://github.com/casact/PCDM.git
-cd PCDM
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python deploy_sqlite.py
+git clone https://github.com/casact/pcdm.git
+cd pcdm
+uv sync --locked
+uv run pcdm-deploy --apply --target sqlite
 ```
 
 ## Trace a claim to its policy
@@ -43,3 +41,23 @@ the select list to inspect the path.
 
 The dates in this query describe the individual coverage. To compare them
 with the policy term, also select `p.effective_date` and `p.expiration_date`.
+
+## Deploy to other databases
+
+Run `uv run pcdm-deploy --list` to see every target. You can preview the
+SQL offline or create the schema directly. For example, DuckDB stores the
+database in a single file.
+
+```sh
+uv run pcdm-deploy --ddl duckdb > pcdm-duckdb.sql
+PCDM_DATABASE_URL='duckdb:///pcdm.duckdb' uv run --extra duckdb pcdm-deploy --apply
+```
+
+See [Database deployment](databases.md) for the compatibility matrix,
+connection settings and differences in how each database handles keys.
+
+```{toctree}
+:hidden:
+
+databases
+```
