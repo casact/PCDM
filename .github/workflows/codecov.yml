@@ -61,9 +61,8 @@ jobs:
         if: ${{ !cancelled() && steps.lcov.outcome == 'success' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          # Use Codecov's public PR upload format (owner:branch), including for forks.
-          override_branch: ${{ github.event.pull_request.head.label }}
-          use_oidc: ${{ github.event_name != 'pull_request' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
           files: coverage.lcov
           disable_search: true
           fail_ci_if_error: true
