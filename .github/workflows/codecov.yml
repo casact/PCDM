@@ -62,6 +62,8 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
+          # Codecov still lists this repository under its original uppercase name.
+          slug: casact/PCDM
           files: coverage.lcov
           disable_search: true
           fail_ci_if_error: true
