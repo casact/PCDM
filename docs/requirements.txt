@@ -1,0 +1,5 @@
+-r ../requirements.txt
+PyYAML>=6,<7
+Sphinx>=8.2,<9
+myst-parser>=4,<5
+pydata-sphinx-theme>=0.16,<0.17

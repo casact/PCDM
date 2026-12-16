@@ -1,0 +1,1039 @@
+# Keys are table names or table.column identifiers from the schema export.
+
+# Party
+communication_identity: A contact point, such as a telephone number or email address.
+communication_identity.communication_id: Unique identifier for this communication identity record.
+communication_identity.communication_type_code: Code identifying the channel used to contact a party.
+communication_identity.communication_value: Address, number, or other value used to reach the contact point.
+communication_identity.communication_qualifier_value: Additional detail that distinguishes the contact point, such as a phone extension.
+communication_identity.geographic_location_id: Location associated with the contact point.
+geographic_location: A geographic area or place that can belong to a larger area and have a street address or coordinates.
+geographic_location.geographic_location_id: Unique identifier for this geographic location record.
+geographic_location.geographic_location_type_code: Code classifying the kind of place or area.
+geographic_location.location_code: Code used to refer to the location.
+geographic_location.location_name: Name of the place or area.
+geographic_location.location_number: Number assigned to distinguish the location.
+geographic_location.state_code: State associated with the location.
+geographic_location.parent_geographic_location_id: Larger location that contains this one.
+geographic_location.location_address_id: Postal address associated with this place.
+geographic_location.physical_location_identifier: Physical site with coordinates for the location.
+grouping: A collection of parties treated as a unit, such as a family or project team.
+grouping.grouping_id: Unique identifier for this grouping record.
+grouping.party_id: Party record representing the group as a whole.
+grouping.grouping_name: Name by which the group is known.
+household: A group of people treated as a household for insurance purposes.
+household.household_id: Unique identifier for this household record.
+household.grouping_id: Group record with the name and party reference.
+household_person: Membership of a person in a household.
+household_person.household_person_id: Unique identifier for this household membership record.
+household_person.household_id: Household to which the person belongs.
+household_person.person_id: Individual included in the household.
+household_person_role: A person's role within a household over a specified period.
+household_person_role.household_person_role_id: Unique identifier for this household role record.
+household_person_role.household_id: Household in which the person has this role.
+household_person_role.party_role_code: Code identifying the capacity in which the party acts.
+household_person_role.begin_date: Date the party’s role begins.
+household_person_role.person_id: Member who performs the role.
+household_person_role.end_date: Date the party’s role ends.
+legal_jurisdiction: An area of legal authority with rules for identifying and classifying parties.
+legal_jurisdiction.legal_jurisdiction_id: Unique identifier for this legal jurisdiction record.
+legal_jurisdiction.legal_jurisdiction_name: Name of the jurisdiction.
+legal_jurisdiction.legal_jurisdiction_description: Scope of the jurisdiction's authority.
+legal_jurisdiction.rules_preference_description: Description of which rules take precedence.
+legal_jurisdiction_party_identity: A party's identity and legal classification within a jurisdiction.
+legal_jurisdiction_party_identity.legal_jurisdiction_party_id: Unique identifier for this jurisdiction-specific identity record.
+legal_jurisdiction_party_identity.legal_jurisdiction_id: Jurisdiction that recognizes this identity.
+legal_jurisdiction_party_identity.party_id: Party being identified.
+legal_jurisdiction_party_identity.legal_identity_type_code: Code for the form of identity recognized in the jurisdiction.
+legal_jurisdiction_party_identity.legal_classification_code: Code for the party's legal classification in this jurisdiction.
+organization: A party that conducts business or operates as an institution.
+organization.organization_id: Unique identifier for this organization record.
+organization.party_id: Party record for this organization.
+organization.organization_type_code: Code classifying the kind of organization.
+organization.organization_name: Primary name of the organization.
+organization.alternate_name: Another name under which the organization is known.
+organization.acronym_name: Abbreviated form of the organization's name.
+organization.industry_type_code: Code identifying the type of industry classification used.
+organization.industry_code: Industry assigned to the organization within that classification.
+organization.dun_and_bradstreet_id: Business identifier assigned by Dun & Bradstreet.
+organization.organization_description: Description of the organization and its activities.
+party: A person, organization, or group that takes part in an insurance relationship.
+party.party_id: Unique identifier for this party record.
+party.party_name: Name used to identify the party across accounts and agreements.
+party.party_type_code: Code distinguishing a person, organization, or group.
+party.begin_date: Date the party record starts to apply.
+party.end_date: Date the party record ceases to apply.
+party_communication: A party's use of a contact point, including routing and preference information.
+party_communication.party_communication_id: Unique identifier for this contact preference record.
+party_communication.party_id: Party to contact.
+party_communication.communication_id: Contact point used to reach this party.
+party_communication.party_locality_code: Code for the setting in which the party uses this contact point.
+party_communication.begin_date: Date use of this contact point by the party begins.
+party_communication.end_date: Date use of this contact point by the party ends.
+party_communication.preference_sequence_number: Position of this contact point in the party's order of preference.
+party_communication.preference_day_and_time_group_code: Code for the days and times when the party prefers this method.
+party_communication.party_routing_description: Instructions for directing a communication to the party.
+party_preference: The language a party prefers for communications.
+party_preference.party_id: Party whose preference this row records. The party identifier is also the primary key.
+party_preference.preferred_language_code: Language the party prefers to use.
+party_relationship: A dated association between two parties.
+party_relationship.party_relationship_id: Unique identifier for this party relationship record.
+party_relationship.party_id: First party in the relationship.
+party_relationship.related_party_id: Other party in the relationship.
+party_relationship.relationship_type_code: Code describing how the two parties are connected.
+party_relationship.begin_date: Date the relationship between the parties begins.
+party_relationship.end_date: Date the relationship between the parties ends.
+party_relationship_role: The capacity in which a party participates in a relationship with another party.
+party_relationship_role.party_relationship_role_id: Unique identifier for this role in the relationship record.
+party_relationship_role.party_id: First party recorded on the underlying relationship.
+party_relationship_role.related_party_id: Second party recorded on the underlying relationship.
+party_relationship_role.relationship_type_code: Type of the underlying relationship.
+party_relationship_role.relationship_begin_date: Date the relationship between the two parties began.
+party_relationship_role.party_role_code: Code identifying the capacity in which the party acts.
+party_relationship_role.role_begin_date: Date the role began within the relationship.
+party_role: A reusable code and description for the capacity in which a party acts.
+party_role.party_role_code: Code shared by assignments of the same role across the model.
+party_role.party_role_name: Short name for the role.
+party_role.party_role_description: What the party does in this capacity.
+person: An individual party, including names and birth information.
+person.person_id: Unique identifier for this person record.
+person.party_id: Party record for this individual.
+person.prefix_name: Title or honorific preceding the person's name.
+person.first_name: Given name of the individual.
+person.middle_name: Additional given name between the first and last names.
+person.last_name: Family name of the individual.
+person.suffix_name: Suffix following the person's name, such as Jr.
+person.full_legal_name: Complete name used on legal documents.
+person.nickname: Informal name used by the individual.
+person.birth_date: Date the individual was born.
+person.birth_place_name: Name of the place where the individual was born.
+person.gender_code: Code representing the person's recorded gender.
+person_profession: A profession associated with an individual.
+person_profession.person_profession_id: Unique identifier for this person profession record.
+person_profession.person_id: Individual who practices this profession.
+person_profession.profession_name: Name of the occupation or profession.
+
+# Account and Agreement
+account: A business relationship used to group customers, providers, and their agreements.
+account.account_id: Unique identifier for this account record.
+account.account_type_code: Code identifying the kind of account.
+account.account_name: Name used to distinguish this account.
+account_agreement: A link placing an agreement on an account.
+account_agreement.account_agreement_id: Unique identifier for this account and agreement pairing record.
+account_agreement.account_id: Account under which the agreement is grouped.
+account_agreement.agreement_id: Contract associated with the account.
+account_party_role: The capacity in which a party participates in an account.
+account_party_role.account_party_role_id: Unique identifier for this account party role record.
+account_party_role.account_id: Account on which the party acts.
+account_party_role.party_role_code: Code identifying the capacity in which the party acts.
+account_party_role.party_id: Person, organization, or group associated with the account.
+account_provider: A financial service provider that supplies or administers accounts.
+account_provider.account_provider_id: Unique identifier for this account provider record.
+account_provider.financial_service_id: Financial service record identifying the provider.
+account_role: A provider's capacity in account business, such as customer or prospect.
+account_role.account_role_id: Unique identifier for this account role record.
+account_role.provider_id: Provider acting in this capacity.
+agency_contract: An agreement governing an agent's relationship with an insurer.
+agency_contract.agency_contract_id: Unique identifier for this agency contract record.
+agency_contract.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+agreement: A contract between parties, with a type, an original inception date, and an associated product.
+agreement.agreement_id: Unique identifier for this agreement record.
+agreement.agreement_type_code: Code identifying the form of contract.
+agreement.agreement_name: Name used to refer to the contract.
+agreement.agreement_original_inception_date: Date the agreement first took effect.
+agreement.product_id: Product to which the contract applies.
+agreement_party_role: The role a party holds under a contract during a specified period.
+agreement_party_role.agreement_party_role_id: Unique identifier for this agreement party role record.
+agreement_party_role.agreement_id: Agreement that gives rise to the role.
+agreement_party_role.party_role_code: Code identifying the capacity in which the party acts.
+agreement_party_role.effective_date: Date the party’s role begins.
+agreement_party_role.party_id: Party holding the role under the agreement.
+agreement_party_role.expiration_date: Date the party’s role ends.
+auto_repair_shop_contract: An agreement for vehicle repairs by a repair shop.
+auto_repair_shop_contract.auto_repair_shop_contract_id: Unique identifier for this auto repair shop contract record.
+auto_repair_shop_contract.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+brokerage_contract: An agreement covering the services a broker provides.
+brokerage_contract.brokerage_contract_id: Unique identifier for this brokerage contract record.
+brokerage_contract.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+commercial_agreement: A contract for business or commercial purposes.
+commercial_agreement.commercial_agreement_id: Unique identifier for this commercial agreement record.
+commercial_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+commutation_agreement: A contract settling outstanding obligations between the parties to an earlier agreement.
+commutation_agreement.commutation_agreement_id: Unique identifier for this commutation agreement record.
+commutation_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+customer: A customer identified through an account role.
+customer.prospect_id: Primary key of the customer record. The schema uses the name prospect_id without declaring a foreign key to prospect.
+customer.account_role_id: Account role linking the party to a provider record.
+derivative_contract: An agreement whose value depends on an underlying asset, rate, or other measure.
+derivative_contract.derivative_contract_id: Unique identifier for this derivative contract record.
+derivative_contract.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+financial_account_agreement: An agreement setting out the terms of a financial account.
+financial_account_agreement.financial_account_agreement_id: Unique identifier for this financial account agreement record.
+financial_account_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+financial_adviser: A financial service role that provides advice to customers.
+financial_adviser.financial_adviser_id: Unique identifier for this financial adviser record.
+financial_adviser.financial_service_id: Financial service record identifying the provider.
+financial_analyst: A financial service role that evaluates financial information.
+financial_analyst.financial_analyst_id: Unique identifier for this financial analyst record.
+financial_analyst.financial_service_id: Financial service record identifying the provider.
+financial_service: A provider's role in delivering financial services.
+financial_service.financial_service_id: Unique identifier for this financial service record.
+financial_service.provider_id: Provider acting in this capacity.
+group_agreement: A contract that applies to members of a group.
+group_agreement.group_agreement_id: Unique identifier for this group agreement record.
+group_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+individual_agreement: A contract that applies to an individual.
+individual_agreement.individual_agreement_id: Unique identifier for this individual agreement record.
+individual_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+insured_account: An account identified as belonging to an insured.
+insured_account.insured_account_id: Unique identifier for this insured account record.
+insured_account.account_id: Account held by the insured.
+intermediary_agreement: An agreement involving an intermediary in the placement or servicing of business.
+intermediary_agreement.intermediary_agreement_id: Unique identifier for this intermediary agreement record.
+intermediary_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+prospect: A potential customer identified through an account role.
+prospect.prospect_id: Unique identifier for this prospect record.
+prospect.account_role_id: Account role linking the party to a provider record.
+provider: A party role that supplies a product or service.
+provider.provider_id: Unique identifier for this provider record.
+provider.party_role_code: Code identifying the capacity in which the party acts.
+provider_agreement: A contract governing a provider's services.
+provider_agreement.provider_agreement_id: Unique identifier for this provider agreement record.
+provider_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+reinsurance_agreement: An agreement under which a reinsurer takes on risk from an insurer.
+reinsurance_agreement.reinsurance_agreement_id: Unique identifier for this reinsurance agreement record.
+reinsurance_agreement.agreement_id: Shared reference to the underlying agreement and the policy identified by this value.
+staffing_agreement: A contract governing employment, consulting, or staffing services.
+staffing_agreement.staffing_agreement_id: Unique identifier for this staffing agreement record.
+staffing_agreement.agreement_id: Underlying agreement with the contract name, product, and original inception date.
+
+# Policy
+location_address: A postal address and the period during which it applies.
+location_address.location_address_id: Unique identifier for this location address record.
+location_address.line_1_address: First line of the street or mailing address.
+location_address.line_2_address: Additional address information, such as a unit or suite.
+location_address.municipality_name: City, town, or other municipality.
+location_address.state_code: State or regional code as recorded in the address.
+location_address.postal_code: Postal routing code for this address.
+location_address.country_code: Code identifying the country of the address.
+location_address.begin_date: Date use of the address begins.
+location_address.end_date: Date use of the address ends.
+physical_location: A named place with coordinates and a link to its address.
+physical_location.physical_location_id: Unique identifier for this physical location record.
+physical_location.physical_location_name: Name of the physical site.
+physical_location.latitude_value: North to south coordinate of the site.
+physical_location.longitude_value: East to west coordinate of the site.
+physical_location.altitude_value: Recorded elevation of the site.
+physical_location.altitude_mean_sea_level_value: Elevation relative to mean sea level.
+physical_location.horizontal_accuracy_value: Accuracy of the site's horizontal position.
+physical_location.vertical_accuracy_value: Accuracy of the site's elevation.
+physical_location.travel_direction_description: Directions for reaching the site.
+physical_location.location_address_id: Postal address for the site.
+policy: An insurance contract with a policy number and a period of coverage.
+policy.policy_id: Internal identifier used to join policy records.
+policy.agreement_id: The agreement associated with the policy.
+policy.policy_number: Number assigned to the policy by the insurer.
+policy.effective_date: Date the policy takes effect.
+policy.expiration_date: Date the policy expires.
+policy.status_code: Code for the state of the policy.
+policy.geographic_location_id: Geographic location associated with the policy.
+policy_amount: A monetary amount associated with a policy and an earning period.
+policy_amount.policy_amount_id: Unique identifier for this policy amount record.
+policy_amount.policy_id: Policy against which the amount is recorded.
+policy_amount.policy_coverage_detail_id: Specific coverage to which the amount applies.
+policy_amount.insurable_object_id: Subject of insurance associated with the amount.
+policy_amount.geographic_location_id: Location to which the amount is attributed.
+policy_amount.earning_begin_date: First date of the earning period.
+policy_amount.earning_end_date: Last date of the earning period.
+policy_amount.insurance_type_code: Code identifying the kind of insurance involved.
+policy_amount.amount_type_code: Code classifying the amount, such as premium, fee, or tax.
+policy_amount.policy_amount: Monetary value recorded for this policy entry.
+policy_coverage_detail: How a particular coverage applies to an insurable object on a policy.
+policy_coverage_detail.policy_coverage_detail_id: Identifier for this application of coverage.
+policy_coverage_detail.effective_date: Date this coverage detail takes effect.
+policy_coverage_detail.policy_id: The policy that specifies this coverage.
+policy_coverage_detail.coverage_part_code: The part of the policy that contains the coverage.
+policy_coverage_detail.coverage_id: The coverage defined in the product catalog.
+policy_coverage_detail.insurable_object_id: The object to which this coverage detail applies.
+policy_coverage_detail.expiration_date: Date this coverage detail expires.
+policy_coverage_detail.coverage_inclusion_exclusion_code: Code indicating whether the coverage is included or excluded.
+policy_coverage_detail.coverage_description: Description of the coverage as specified on the policy.
+policy_coverage_part: A section of a policy that groups related coverages.
+policy_coverage_part.policy_coverage_part_id: Unique identifier for this policy coverage part record.
+policy_coverage_part.coverage_part_code: Contract section defined in the product catalog.
+policy_coverage_part.policy_id: Policy that includes this section.
+policy_deductible: A deductible and the basis for applying it to a coverage detail.
+policy_deductible.policy_deductible_identifier: Unique identifier for this policy deductible record.
+policy_deductible.policy_coverage_detail_id: Policy coverage subject to the deductible.
+policy_deductible.deductible_type_code: Code identifying the kind of deductible.
+policy_deductible.deductible_basis_code: Code identifying how the deductible applies, such as per loss.
+policy_deductible.deductible_value: Value of the deductible under the specified type and basis.
+policy_event: A change or other event in the life of a policy.
+policy_event.policy_event_id: Unique identifier for this policy event record.
+policy_event.event_id: Underlying event classified as a policy event.
+policy_event.event_date: Date the policy event occurred.
+policy_event.effective_date: Date the event takes effect on the policy.
+policy_event.event_type_code: Code for the kind of policy event.
+policy_event.event_sub_type_code: More specific classification within the event type.
+policy_event.policy_id: Policy affected by the event.
+policy_form: A numbered form associated with a policy.
+policy_form.policy_form_id: Unique identifier for this policy form record.
+policy_form.policy_id: Policy that uses the form.
+policy_form.policy_form_number: Number used to identify the form.
+policy_form.form_value: Recorded value of the policy form.
+policy_limit: A limit on coverage and the basis for applying it.
+policy_limit.policy_limit_id: Unique identifier for this policy limit record.
+policy_limit.policy_coverage_detail_id: Policy coverage subject to the limit.
+policy_limit.limit_type_code: Code identifying the kind of limit.
+policy_limit.limit_basis_code: Code identifying how the limit applies, such as per person or per claim.
+policy_limit.limit_value: Value of the limit under the specified type and basis.
+policy_relationship: A dated relationship between two policies.
+policy_relationship.policy_relationship_id: Unique identifier for this policy relationship record.
+policy_relationship.relationship_code: Code describing how the two policies are related.
+policy_relationship.effective_date: Date the relationship between the two policies takes effect.
+policy_relationship.policy_id: First policy in the relationship.
+policy_relationship.related_policy_id: Other policy in the relationship.
+policy_relationship.expiration_date: Date the relationship between the two policies expires.
+
+# Claim
+arbitration: A proceeding in which an arbitrator resolves a dispute.
+arbitration.arbitration_id: Unique identifier for this arbitration record.
+arbitration.arbitration_description: Description of the arbitration proceeding.
+arbitration_party_role: The role a party plays in arbitration for a claim.
+arbitration_party_role.arbitration_party_id: Unique identifier for this arbitration party role record.
+arbitration_party_role.arbitration_id: Proceeding in which the party participates.
+arbitration_party_role.party_id: Party participating in arbitration.
+arbitration_party_role.party_role_code: Code identifying the capacity in which the party acts.
+arbitration_party_role.begin_date: Date the party’s role begins.
+arbitration_party_role.claim_id: Claim involved in the arbitration.
+arbitration_party_role.end_date: Date the party’s role ends.
+catastrophe: A named or coded catastrophe that can affect multiple claims.
+catastrophe.catastrophe_id: Unique identifier for this catastrophe record.
+catastrophe.catastrophe_type_code: Code for the kind of catastrophe.
+catastrophe.catastrophe_name: Name used to identify the catastrophe.
+catastrophe.industry_catastrophe_code: Code used across the industry to identify the catastrophe.
+catastrophe.company_catastrophe_code: Insurer's internal code for the catastrophe.
+claim: A request for compensation for a reported loss.
+claim.claim_id: Internal identifier used to join the claim to other records.
+claim.occurrence_id: The incident that led to the claim.
+claim.catastrophe_id: The catastrophe associated with the loss.
+claim.insurable_object_id: The subject of the loss, such as a vehicle or building.
+claim.company_claim_number: Claim number assigned by the insurer.
+claim.company_subclaim_number: Number the insurer uses to distinguish parts of a claim.
+claim.claim_description: Narrative description of the claim.
+claim.claim_open_date: Date the claim was opened.
+claim.claim_close_date: Date the claim was closed.
+claim.claim_reopen_date: Date a previously closed claim was reopened.
+claim.claim_status_code: Code for the current state of the claim.
+claim.claim_reported_date: Date the insurer was notified of the claim.
+claim.claims_made_date: Date the claim was made against the insured.
+claim.entry_in_to_claims_made_program_date: Date of entry into the claims-made program.
+claim_amount: A monetary amount recorded against a claim, optionally tied to an offer.
+claim_amount.claim_amount_id: Unique identifier for this claim amount record.
+claim_amount.claim_id: Claim against which the amount is recorded.
+claim_amount.claim_offer_id: Settlement offer associated with the amount.
+claim_amount.event_date: Date of the event giving rise to the amount.
+claim_amount.insurance_type_code: Code identifying the kind of insurance involved.
+claim_amount.amount_type_code: Code classifying the financial entry, such as a payment or reserve.
+claim_amount.claim_amount: Monetary value recorded for this claim entry.
+claim_arbitration: A link between a claim and an arbitration proceeding.
+claim_arbitration.claim_arbitration_id: Unique identifier for this arbitration link record.
+claim_arbitration.claim_id: Claim submitted to arbitration.
+claim_arbitration.arbitration_id: Proceeding associated with the claim.
+claim_coverage: A link between a claim and one coverage detail on a policy. A claim can have several such links.
+claim_coverage.claim_coverage_id: Identifier for this link between a claim and a coverage detail.
+claim_coverage.claim_id: The claim being evaluated under this coverage.
+claim_coverage.policy_coverage_detail_id: The policy coverage record to check for dates, limits and deductibles.
+claim_folder: A group of documents and settlement offers for a claim.
+claim_folder.claim_folder_id: Unique identifier for this claim folder record.
+claim_folder.claim_id: Claim whose documents and offers the folder groups.
+claim_folder.claim_folder_label_name: Label used to identify the folder.
+claim_folder_document: A reference to a document and its position in a claim folder.
+claim_folder_document.claim_folder_document_id: Unique identifier for this claim folder document record.
+claim_folder_document.claim_folder_id: Folder containing the document reference.
+claim_folder_document.document_sequence_number: Position of the document within the folder.
+claim_folder_document.document_link_value: Reference used to locate the document.
+claim_litigation: A link between a claim and a court proceeding.
+claim_litigation.claim_litigation_id: Unique identifier for this litigation link record.
+claim_litigation.claim_id: Claim involved in the court proceeding.
+claim_litigation.litigation_id: Court proceeding associated with the claim.
+claim_offer: A proposed settlement, including the amount and terms offered.
+claim_offer.claim_offer_id: Unique identifier for this claim offer record.
+claim_offer.claim_folder_id: Folder that connects this offer to its claim.
+claim_offer.arbitration_id: Arbitration proceeding associated with the offer.
+claim_offer.litigation_id: Court proceeding associated with the offer.
+claim_offer.settlement_offer_amount: Monetary amount proposed to settle the claim.
+claim_offer.settlement_offer_provision_description: Terms and conditions proposed in the offer.
+court_jurisdiction: A pairing of a court with a jurisdiction.
+court_jurisdiction.court_jurisdiction_id: Unique identifier for this court jurisdiction record.
+court_jurisdiction.court_id: Identifier of the court. No foreign key is declared for this field.
+court_jurisdiction.jurisdiction_id: Identifier of the jurisdiction. No foreign key is declared for this field.
+litigation: A court proceeding associated with a claim.
+litigation.litigation_id: Unique identifier for this litigation record.
+litigation.court_jurisdiction_id: Court and jurisdiction in which the case is heard.
+litigation.litigation_description: Description of the court proceeding.
+litigation_party_role: The role a party plays in litigation for a claim.
+litigation_party_role.litigation_party_id: Unique identifier for this litigation party role record.
+litigation_party_role.litigation_id: Proceeding in which the party participates.
+litigation_party_role.party_id: Party participating in litigation.
+litigation_party_role.party_role_code: Code identifying the capacity in which the party acts.
+litigation_party_role.begin_date: Date the party’s role begins.
+litigation_party_role.claim_id: Claim involved in the litigation.
+litigation_party_role.end_date: Date the party’s role ends.
+occurrence: An incident that can give rise to one or more claims.
+occurrence.occurrence_id: Unique identifier for this occurrence record.
+occurrence.catastrophic_event_indicator: Indicates whether the incident was classified as catastrophic.
+occurrence.geographic_location_id: Place where the incident occurred.
+occurrence.occurrence_begin_date: Date the incident began.
+occurrence.occurrence_begin_time: Time of day the incident began.
+occurrence.occurrence_end_date: Date the incident ended.
+occurrence.occurrence_end_time: Time of day the incident ended.
+
+# Assessment
+agreement_assessment: A link between a contract and an evaluation of that contract.
+agreement_assessment.agreement_assessment_id: Unique identifier for this agreement assessment link record.
+agreement_assessment.agreement_id: Agreement under review.
+agreement_assessment.assessment_id: Evaluation with the review dates and reason for the assessment.
+approval: An assessment result recording approval.
+approval.approval_id: Unique identifier for this approval record.
+approval.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+assessment: An evaluation of a party, agreement, claim, or insurable object.
+assessment.assessment_id: Unique identifier for this assessment record.
+assessment.begin_date: Date the evaluation begins.
+assessment.end_date: Date the evaluation ends.
+assessment.assessment_description: What was evaluated and how the assessment was conducted.
+assessment.assessment_reason_description: Reason for undertaking the evaluation.
+assessment_party_role: A party's participation in an assessment during a specified period.
+assessment_party_role.assessment_party_role_id: Unique identifier for this assessment party role record.
+assessment_party_role.party_id: Participant in the evaluation.
+assessment_party_role.party_role_code: Code identifying the capacity in which the party acts.
+assessment_party_role.assessment_id: Evaluation in which the party took part.
+assessment_party_role.begin_date: Date the party’s role begins.
+assessment_party_role.end_date: Date the party’s role ends.
+assessment_result: An outcome of an evaluation, classified by the kind of result produced.
+assessment_result.assessment_result_id: Unique identifier for this assessment result record.
+assessment_result.assessment_id: Evaluation that produced the result.
+assessment_result.assessment_result_type_code: Code distinguishing the category of result, such as a valuation or score.
+channel_score: A result classifying an evaluation of a distribution channel.
+channel_score.channel_score_id: Unique identifier for this channel score record.
+channel_score.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+claim_assessment: A link between a claim and an evaluation of that claim.
+claim_assessment.claim_assessment_id: Unique identifier for this claim assessment link record.
+claim_assessment.claim_id: Claim under review.
+claim_assessment.assessment_id: Evaluation with the review dates and reason for the assessment.
+claim_evaluation_result: An outcome of reviewing a claim.
+claim_evaluation_result.claim_evaluation_result_id: Unique identifier for this claim evaluation result record.
+claim_evaluation_result.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+credit_rating: An assessment result concerning creditworthiness.
+credit_rating.credit_rating_id: Unique identifier for this credit rating record.
+credit_rating.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+customer_score: A result classifying an evaluation of a customer.
+customer_score.customer_score_id: Unique identifier for this customer score record.
+customer_score.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+demographic_score: An evaluation result based on demographic characteristics.
+demographic_score.demographic_score_id: Unique identifier for this demographic score record.
+demographic_score.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+financial_services_assessment: A result of evaluating financial services.
+financial_services_assessment.financial_services_assessment_id: Unique identifier for this financial services assessment record.
+financial_services_assessment.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+financial_valuation: An appraisal of monetary value.
+financial_valuation.financial_valuation_id: Unique identifier for this financial valuation record.
+financial_valuation.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+fraud_assessment: A result of reviewing possible fraud.
+fraud_assessment.fraud_assessment_id: Unique identifier for this fraud assessment record.
+fraud_assessment.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+medical_condition: An assessment finding about a person's health.
+medical_condition.medical_condition_id: Unique identifier for this medical condition record.
+medical_condition.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+object_assessment: A link between an insurable object and its evaluation.
+object_assessment.object_assessment_id: Unique identifier for this object assessment link record.
+object_assessment.insurable_object_id: Object being evaluated.
+object_assessment.assessment_id: Evaluation with the review dates and reason for the assessment.
+other_assessment_result: An outcome outside the named assessment result categories.
+other_assessment_result.other_assessment_result_id: Unique identifier for this other assessment result record.
+other_assessment_result.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+party_assessment: A link between an assessment and the person or party being evaluated.
+party_assessment.party_assessment_id: Unique identifier for this party assessment link record.
+party_assessment.person_id: Individual under review.
+party_assessment.assessment_id: Evaluation with the review dates and reason for the assessment.
+party_assessment.party_id: Party under review.
+physical_object_assessment: A result concerning the condition or characteristics of a physical object.
+physical_object_assessment.physical_object_assessment_id: Unique identifier for this physical object assessment record.
+physical_object_assessment.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+place_assessment: An assessment finding about a site or location.
+place_assessment.place_assessment_id: Unique identifier for this place assessment record.
+place_assessment.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+risk_factor_score: A result evaluating a factor that contributes to risk.
+risk_factor_score.risk_factor_score_id: Unique identifier for this risk factor score record.
+risk_factor_score.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+underwriting_assignment: An assessment outcome identifying an underwriting assignment.
+underwriting_assignment.underwriting_assignment_id: Unique identifier for this underwriting assignment record.
+underwriting_assignment.assessment_result_id: Outcome record identifying the evaluation and the type of result.
+
+# Agreement Role
+accountability: A staff role with responsibility for an activity or outcome.
+accountability.accountability_id: Unique identifier for this accountability record.
+accountability.staff_role_id: Staff role associated with this responsibility.
+additional_interest: A party with a financial interest in the insured property or agreement in addition to the named insured.
+additional_interest.additional_interest_id: Unique identifier for this additional interest record.
+additional_interest.financial_interest_role_id: Financial interest linking this role to an agreement role.
+agent: A producer acting as an agent in placing or servicing insurance.
+agent.agent_id: Unique identifier for this agent record.
+agent.producer_id: Producer record linking this role to an agreement role.
+agreement_role: A provider's capacity under an agreement, such as producer or supplier.
+agreement_role.agreement_role_id: Unique identifier for this agreement role record.
+agreement_role.provider_id: Provider acting in this capacity.
+auditor: A provider who examines records to verify information.
+auditor.auditor_id: Unique identifier for this auditor record.
+auditor.provider_id: Provider acting in this capacity.
+broker: A producer who helps arrange insurance for a client.
+broker.broker_id: Unique identifier for this broker record.
+broker.producer_id: Producer record linking this role to an agreement role.
+buyer: A provider role identifying the purchaser of goods or services.
+buyer.buyer_id: Unique identifier for this buyer record.
+buyer.provider_id: Provider acting in this capacity.
+channel_role: A role in the distribution of an insurance product.
+channel_role.channel_role_id: Unique identifier for this channel role record.
+channel_role.agreement_role_id: Agreement role that links this capacity to a provider.
+contractor: A provider engaged to carry out contracted work.
+contractor.contractor_id: Unique identifier for this contractor record.
+contractor.provider_id: Provider acting in this capacity.
+financial_interest_role: An agreement role for a party with a financial stake in the contract.
+financial_interest_role.financial_interest_role_id: Unique identifier for this financial interest role record.
+financial_interest_role.agreement_role_id: Agreement role that links this capacity to a provider.
+health_care_provider: A provider of medical treatment or other health services.
+health_care_provider.health_care_provider_id: Unique identifier for this health care provider record.
+health_care_provider.provider_id: Provider acting in this capacity.
+insured: A party protected under an insurance agreement.
+insured.insured_id: Unique identifier for this insured record.
+insured.financial_interest_role_id: Financial interest linking this role to an agreement role.
+insurer: A party that accepts risk under an insurance agreement.
+insurer.insurer_id: Unique identifier for this insurer record.
+insurer.financial_interest_role_id: Financial interest linking this role to an agreement role.
+legal_adviser: A provider of legal advice in connection with an agreement.
+legal_adviser.legal_adviser_id: Unique identifier for this legal adviser record.
+legal_adviser.provider_id: Provider acting in this capacity.
+manager: A staff role responsible for directing work.
+manager.manager_id: Unique identifier for this manager record.
+manager.staff_role_id: Staff role associated with this responsibility.
+managing_general_agent: A producer with authority delegated by an insurer to manage insurance business.
+managing_general_agent.managing_general_agent_id: Unique identifier for this managing general agent record.
+managing_general_agent.producer_id: Producer record linking this role to an agreement role.
+mutual_fund_provider: A provider of mutual fund products or services.
+mutual_fund_provider.mutual_fund_provider_id: Unique identifier for this mutual fund provider record.
+mutual_fund_provider.provider_id: Provider acting in this capacity.
+premium_auditor: An auditor who checks the exposure information used to determine premium.
+premium_auditor.premium_auditor_id: Unique identifier for this premium auditor record.
+premium_auditor.auditor_id: Auditor record identifying the provider of the premium audit.
+producer: A role in selling or placing insurance, including agents and brokers.
+producer.producer_id: Unique identifier for this producer record.
+producer.agreement_role_id: Agreement role that links this capacity to a provider.
+service_provider: An agreement role for a party supplying services.
+service_provider.service_provider_id: Unique identifier for this service provider record.
+service_provider.agreement_role_id: Agreement role that links this capacity to a provider.
+subcontractor: A contractor performing a portion of work under another contract.
+subcontractor.subcontractor_id: Unique identifier for this subcontractor record.
+subcontractor.contractor_id: Contractor record linking this subcontractor to its provider role.
+supplier: An agreement role for a party supplying goods or materials.
+supplier.supplier_id: Unique identifier for this supplier record.
+supplier.agreement_role_id: Agreement role that links this capacity to a provider.
+team_leader: A staff role responsible for coordinating a team's work.
+team_leader.team_leader_id: Unique identifier for this team leader record.
+team_leader.staff_role_id: Staff role associated with this responsibility.
+team_member: A staff role identifying someone who participates in a team.
+team_member.team_member_id: Unique identifier for this team member record.
+team_member.staff_role_id: Staff role associated with this responsibility.
+third_party_administrator: An outside provider that administers insurance business on another party's behalf.
+third_party_administrator.third_party_administrator_id: Unique identifier for this third party administrator record.
+third_party_administrator.provider_id: Provider acting in this capacity.
+
+# Claim Role
+adjuster: A party role responsible for investigating or assessing a loss.
+adjuster.adjuster_id: Unique identifier for this adjuster record.
+adjuster.party_role_code: Code identifying the capacity in which the party acts.
+attorney: A provider who represents or advises a party in legal matters.
+attorney.attorney_id: Unique identifier for this attorney record.
+attorney.provider_id: Provider acting in this capacity.
+claim_administrator: A participant responsible for administering a claim.
+claim_administrator.claim_administrator_id: Unique identifier for this claim administrator record.
+claim_administrator.claim_role_id: Claim role that supplies the shared party role code.
+claim_examiner: A participant who reviews the facts and handling of a claim.
+claim_examiner.claim_examiner_id: Unique identifier for this claim examiner record.
+claim_examiner.claim_role_id: Claim role that supplies the shared party role code.
+claim_expert: A specialist who provides an opinion on a claim.
+claim_expert.claim_expert_id: Unique identifier for this claim expert record.
+claim_expert.claim_role_id: Claim role that supplies the shared party role code.
+claim_fraud_examiner: A participant who investigates suspected claim fraud.
+claim_fraud_examiner.claim_fraud_examiner_id: Unique identifier for this claim fraud examiner record.
+claim_fraud_examiner.claim_role_id: Claim role that supplies the shared party role code.
+claim_legal_expert: A specialist who evaluates legal issues arising from a claim.
+claim_legal_expert.claim_legal_expert_id: Unique identifier for this claim legal expert record.
+claim_legal_expert.claim_role_id: Claim role that supplies the shared party role code.
+claim_party_role: A dated assignment of a claim-related role to a party. This table has no direct claim reference.
+claim_party_role.claim_party_role_id: Unique identifier for this role assignment record.
+claim_party_role.party_role_code: Code identifying the capacity in which the party acts.
+claim_party_role.begin_date: Date the party’s role begins.
+claim_party_role.party_id: Party assigned the role.
+claim_party_role.end_date: Date the party’s role ends.
+claim_representative: A participant who represents a party in the claim process.
+claim_representative.claim_representative_id: Unique identifier for this claim representative record.
+claim_representative.claim_role_id: Claim role that supplies the shared party role code.
+claim_role: A claim-related capacity defined by a shared party role code.
+claim_role.claim_role_id: Unique identifier for this claim role record.
+claim_role.party_role_code: Code identifying the capacity in which the party acts.
+claim_witness: A person with knowledge of circumstances relevant to a claim.
+claim_witness.claim_witness_id: Unique identifier for this claim witness record.
+claim_witness.claim_role_id: Claim role that supplies the shared party role code.
+claimant: A party seeking compensation for a loss.
+claimant.claimant_id: Unique identifier for this claimant record.
+claimant.claim_role_id: Claim role that supplies the shared party role code.
+claimee: A party against whom a claim is made.
+claimee.claimee_id: Unique identifier for this claimee record.
+claimee.claim_role_id: Claim role that supplies the shared party role code.
+driver: A participant identified as the driver of a vehicle involved in a loss.
+driver.driver_id: Unique identifier for this driver record.
+driver.claim_role_id: Claim role that supplies the shared party role code.
+independent_adjuster: An outside adjuster engaged to handle claims for an insurer.
+independent_adjuster.independent_adjuster_id: Unique identifier for this independent adjuster record.
+independent_adjuster.adjuster_id: Adjuster record for this type of claims professional.
+inhouse_adjuster: An adjuster on the insurer's staff.
+inhouse_adjuster.inhouse_adjuster_id: Unique identifier for this in-house adjuster record.
+inhouse_adjuster.adjuster_id: Adjuster record for this type of claims professional.
+inpatient: A patient admitted to a facility for care.
+inpatient.inpatient_id: Unique identifier for this inpatient record.
+inpatient.patient_id: Patient record linking the person receiving care to a claim role.
+loss_payee: A party designated to receive a loss payment.
+loss_payee.loss_payee_id: Unique identifier for this loss payee record.
+loss_payee.claim_role_id: Claim role that supplies the shared party role code.
+outpatient: A patient receiving care without admission as an inpatient.
+outpatient.outpatient_id: Unique identifier for this outpatient record.
+outpatient.patient_id: Patient record linking the person receiving care to a claim role.
+patient: A claim participant who receives medical care.
+patient.patient_id: Unique identifier for this patient record.
+patient.claim_role_id: Claim role that supplies the shared party role code.
+public_adjuster: An adjuster representing a policyholder in a claim.
+public_adjuster.public_adjuster_id: Unique identifier for this public adjuster record.
+public_adjuster.adjuster_id: Adjuster record for this type of claims professional.
+victim: A participant who suffered injury or loss.
+victim.victim_id: Unique identifier for this victim record.
+victim.claim_role_id: Claim role that supplies the shared party role code.
+
+# Staffing Role
+consultant_contract: A staffing agreement for consulting services.
+consultant_contract.consultant_contract_id: Unique identifier for this consultant contract record.
+consultant_contract.staffing_agreement_id: Staffing arrangement that connects this contract to its agreement.
+employment_agreement: A staffing agreement setting out the terms of employment.
+employment_agreement.employment_agreement_id: Unique identifier for this employment agreement record.
+employment_agreement.staffing_agreement_id: Staffing arrangement that connects this contract to its agreement.
+staff: A party role identifying a member of the workforce.
+staff.staff_id: Unique identifier for this staff record.
+staff.party_role_code: Code identifying the capacity in which the party acts.
+staff_classification: A code used to group staff positions by the kind of work performed.
+staff_classification.staff_classification_code: Code shared by positions in this staff category.
+staff_classification.staff_classification_name: Short name of the staff category.
+staff_classification.staff_classification_description: Description of the positions included in this category.
+staff_position: A named job and its classification, independent of the person who holds it.
+staff_position.staff_position_id: Unique identifier for this staff position record.
+staff_position.staff_position_name: Job title.
+staff_position.staff_position_description: Duties of the position.
+staff_position.staff_classification_code: Staff category assigned to this position.
+staff_position_assignment: A person's tenure in a position at an organization.
+staff_position_assignment.staff_position_assignment_id: Unique identifier for this staff position assignment record.
+staff_position_assignment.person_id: Person who held the position.
+staff_position_assignment.organization_id: Organization in which the person held the position.
+staff_position_assignment.staff_position_id: Position assigned to the person.
+staff_position_assignment.begin_date: Date the person’s tenure in this position begins.
+staff_position_assignment.end_date: Date the person’s tenure in this position ends.
+staff_role: A staff function, such as managing work or leading a team.
+staff_role.staff_role_id: Unique identifier for this staff role record.
+staff_role.party_role_code: Code identifying the capacity in which the party acts.
+staff_work_assignment: A person's dated assignment to work with an organization or group in a particular role.
+staff_work_assignment.staff_work_assignment_id: Unique identifier for this staff work assignment record.
+staff_work_assignment.person_id: Person assigned to the work.
+staff_work_assignment.organization_id: Organization associated with the assignment.
+staff_work_assignment.grouping_id: Group to which the person is assigned.
+staff_work_assignment.begin_date: Date the work assignment begins.
+staff_work_assignment.party_role_code: Code identifying the capacity in which the party acts.
+staff_work_assignment.end_date: Date the work assignment ends.
+staffing_organization: An organization acting as a source of staff.
+staffing_organization.staffing_organization_id: Unique identifier for this staffing organization record.
+staffing_organization.party_role_code: Code identifying the capacity in which the party acts.
+third_party_staffing_agreement: A contract to obtain staff through an outside organization.
+third_party_staffing_agreement.third_party_staffing_agreement_id: Unique identifier for this third party staffing agreement record.
+third_party_staffing_agreement.staffing_agreement_id: Staffing arrangement that connects this contract to its agreement.
+
+# Party Subtype
+administrative_organization_unit: A business unit that carries out administrative functions.
+administrative_organization_unit.administrative_organization_unit_id: Unique identifier for this administrative organization unit record.
+administrative_organization_unit.organization_unit_id: Business unit with the organization and accounting details.
+branch_office: A local office associated with a regional office.
+branch_office.branch_office_id: Unique identifier for this branch office record.
+branch_office.regional_office_id: Regional office responsible for the branch.
+department: A subdivision of an administrative unit.
+department.department_id: Unique identifier for this department record.
+department.administrative_organization_unit_id: Administrative unit containing the department.
+field_organization_unit: A business unit responsible for operations in the field.
+field_organization_unit.field_organization_unit_id: Unique identifier for this field organization unit record.
+field_organization_unit.organization_unit_id: Business unit with the organization and accounting details.
+for_profit_organization: An organization that operates for profit.
+for_profit_organization.for_profit_organization_id: Unique identifier for this for profit organization record.
+for_profit_organization.organization_id: Organization record with the name, industry, and party reference.
+government_organization: A public body or government agency.
+government_organization.government_organization_id: Unique identifier for this government organization record.
+government_organization.organization_id: Organization record with the name, industry, and party reference.
+not_for_profit_organization: An organization classified as nonprofit.
+not_for_profit_organization.not_for_profit_organization_id: Unique identifier for this not for profit organization record.
+not_for_profit_organization.organization_id: Organization record with the name, industry, and party reference.
+organization_unit: A unit of an organization with its own name, accounting code, and work site classification.
+organization_unit.organization_unit_id: Unique identifier for this organization unit record.
+organization_unit.organization_id: Organization to which the unit belongs.
+organization_unit.organization_unit_name: Name of the unit within the organization.
+organization_unit.organization_unit_description: Purpose or activities of the unit.
+organization_unit.industry_code: Industry classification assigned to the unit.
+organization_unit.accounting_code: Code used to attribute accounting entries to the unit.
+organization_unit.work_site_type_code: Code classifying the kind of site where the unit works.
+professional_group: A group of people associated through a profession.
+professional_group.professional_group_id: Unique identifier for this professional group record.
+professional_group.grouping_id: Group record with the name and party reference.
+project: A group organized to carry out a project.
+project.project_id: Unique identifier for this project record.
+project.grouping_id: Group record with the name and party reference.
+regional_office: An office responsible for a territory and its branches.
+regional_office.regional_office_id: Unique identifier for this regional office record.
+regional_office.territory_id: Territory served by this regional office.
+team: A group organized to work together.
+team.team_id: Unique identifier for this team record.
+team.grouping_id: Group record with the name and party reference.
+territory: An area assigned to a field organization unit.
+territory.territory_id: Unique identifier for this territory record.
+territory.field_organization_unit_id: Field unit responsible for this territory.
+
+# Insurable Object
+animal: An animal identified as a living subject of insurance.
+animal.animal_id: Unique identifier for this animal record.
+animal.body_object_id: Living subject that connects the animal to its insurable object record.
+automobile: A vehicle classified as a car.
+automobile.automobile_id: Unique identifier for this automobile record.
+automobile.vehicle_id: Vehicle record with the make, model, year, and identification number.
+boat: A boat recorded as a vehicle.
+boat.boat_id: Unique identifier for this boat record.
+boat.vehicle_id: Vehicle record with the make, model, year, and identification number.
+body_object: A living subject of insurance, such as an animal.
+body_object.body_object_id: Unique identifier for this body object record.
+body_object.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+bus: A passenger vehicle classified as a bus.
+bus.bus_id: Unique identifier for this bus record.
+bus.vehicle_id: Vehicle record with the make, model, year, and identification number.
+combination_structure: A structure classified for a combination of uses.
+combination_structure.combination_structure_id: Unique identifier for this combination structure record.
+combination_structure.structure_id: Structure that links the building to its insurable object record.
+combine: A harvesting machine classified as farm equipment.
+combine.combine_id: Unique identifier for this combine record.
+combine.farm_equipment_id: Farm equipment record that identifies the underlying insurable object.
+commercial_structure: A building or structure used for commercial purposes.
+commercial_structure.commercial_structure_id: Unique identifier for this commercial structure record.
+commercial_structure.structure_id: Structure that links the building to its insurable object record.
+construction_vehicle: A vehicle used in construction work.
+construction_vehicle.construction_vehicle_id: Unique identifier for this construction vehicle record.
+construction_vehicle.vehicle_id: Vehicle record with the make, model, year, and identification number.
+dwelling: A residential structure used as a home.
+dwelling.dwelling_id: Unique identifier for this dwelling record.
+dwelling.residential_structure_id: Residential structure record for this home.
+farm_equipment: Machinery used in farming, including tractors and combines.
+farm_equipment.farm_equipment_id: Unique identifier for this farm equipment record.
+farm_equipment.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+freight_group: A group of goods treated as a unit for transportation coverage.
+freight_group.freight_group_id: Unique identifier for this freight group record.
+freight_group.transportation_class_id: Transportation classification linking the property to its insurable object record.
+household_content: Household belongings classified for transportation coverage.
+household_content.household_content_id: Unique identifier for this household contents record.
+household_content.transportation_class_id: Transportation classification for the contents.
+household_content.household_id: Household associated with the belongings.
+insurable_object: A subject of insurance, such as a building or vehicle, that can be referenced by coverage details and claims.
+insurable_object.insurable_object_id: Unique identifier for this insurable object record.
+insurable_object.insurable_object_type_code: Code classifying the subject of insurance.
+insurable_object.geographic_location_id: Location associated with the insured object.
+insurable_object_party_role: The relationship of a party to an insurable object during a specified period.
+insurable_object_party_role.insurable_object_party_role_id: Unique identifier for this object role assignment record.
+insurable_object_party_role.insurable_object_id: Object in which the party has a role.
+insurable_object_party_role.party_role_code: Code identifying the capacity in which the party acts.
+insurable_object_party_role.effective_date: Date the party’s role begins.
+insurable_object_party_role.party_id: Party associated with the object.
+insurable_object_party_role.expiration_date: Date the party’s role ends.
+manufactured_object: An insurable item produced through manufacturing.
+manufactured_object.manufactured_object_id: Unique identifier for this manufactured object record.
+manufactured_object.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+milking_machine: Equipment used for milking livestock.
+milking_machine.milking_machine_id: Unique identifier for this milking machine record.
+milking_machine.farm_equipment_id: Farm equipment record that identifies the underlying insurable object.
+mobile_home: A residential structure classified as a mobile home.
+mobile_home.mobile_home_id: Unique identifier for this mobile home record.
+mobile_home.residential_structure_id: Residential structure record for this home.
+motorcycle: A vehicle classified as a motorcycle.
+motorcycle.motorcycle_id: Unique identifier for this motorcycle record.
+motorcycle.vehicle_id: Vehicle record with the make, model, year, and identification number.
+property_in_transit: Property insured while being moved between locations.
+property_in_transit.property_in_transit_id: Unique identifier for this item in transit record.
+property_in_transit.transportation_class_id: Transportation classification linking the property to its insurable object record.
+recreational_vehicle: A vehicle intended for recreational use.
+recreational_vehicle.recreational_vehicle_id: Unique identifier for this recreational vehicle record.
+recreational_vehicle.vehicle_id: Vehicle record with the make, model, year, and identification number.
+residential_structure: A structure used for housing, including dwellings and mobile homes.
+residential_structure.residential_structure_id: Unique identifier for this residential structure record.
+residential_structure.structure_id: Structure that links the building to its insurable object record.
+scheduled_item: An item listed individually for coverage.
+scheduled_item.scheduled_item_id: Unique identifier for this scheduled item record.
+scheduled_item.transportation_class_id: Transportation classification linking the property to its insurable object record.
+structure: A building or other structure classified by its use.
+structure.structure_id: Unique identifier for this structure record.
+structure.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+tractor: A tractor classified as farm equipment.
+tractor.tractor_id: Unique identifier for this tractor record.
+tractor.farm_equipment_id: Farm equipment record that identifies the underlying insurable object.
+trailer: A vehicle designed to be towed.
+trailer.trailer_id: Unique identifier for this trailer record.
+trailer.vehicle_id: Vehicle record with the make, model, year, and identification number.
+transportation_class: An insurable object classification for transported goods or individually listed property.
+transportation_class.transportation_class_id: Unique identifier for this transportation class record.
+transportation_class.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+truck: A vehicle classified as a truck.
+truck.truck_id: Unique identifier for this truck record.
+truck.vehicle_id: Vehicle record with the make, model, year, and identification number.
+van: A vehicle classified as a van.
+van.van_id: Unique identifier for this van record.
+van.vehicle_id: Vehicle record with the make, model, year, and identification number.
+vehicle: An insurable vehicle, with make, model, year, and identifying details.
+vehicle.vehicle_id: Unique identifier for this vehicle record.
+vehicle.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+vehicle.vehicle_model_year: Model year assigned to the vehicle.
+vehicle.vehicle_model_name: Manufacturer's model designation.
+vehicle.vehicle_driving_wheel_quantity: Number of wheels that receive power from the drivetrain.
+vehicle.vehicle_make_name: Make or brand of the vehicle.
+vehicle.vehicle_identification_number: Vehicle identification number (VIN) used to distinguish the vehicle from others of the same model.
+watercraft: A vehicle used for travel on water.
+watercraft.watercraft_id: Unique identifier for this watercraft record.
+watercraft.vehicle_id: Vehicle record with the make, model, year, and identification number.
+workers_comp_class: A workers' compensation classification recorded as a subject of insurance.
+workers_comp_class.workers_comp_class_id: Unique identifier for this workers’ compensation class record.
+workers_comp_class.insurable_object_id: Underlying object referenced by coverages, assessments, and claims.
+
+# Money
+assumed_claim_amount: A claim amount for risk accepted from another insurer.
+assumed_claim_amount.assumed_claim_amount_id: Unique identifier for this assumed claim amount record.
+assumed_claim_amount.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+assumed_policy_amount: A policy amount for risk accepted from another insurer.
+assumed_policy_amount.assumed_policy_amount_id: Unique identifier for this assumed policy amount record.
+assumed_policy_amount.policy_amount_id: Policy entry that carries the monetary value and earning period.
+ceded_claim_amount: A claim amount allocated to risk transferred to a reinsurer.
+ceded_claim_amount.ceded_claim_amount_id: Unique identifier for this ceded claim amount record.
+ceded_claim_amount.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+ceded_policy_amount: A policy amount allocated to risk transferred to a reinsurer.
+ceded_policy_amount.ceded_policy_amount_id: Unique identifier for this ceded policy amount record.
+ceded_policy_amount.policy_amount_id: Policy entry that carries the monetary value and earning period.
+claim_payment: A claim amount paid for a loss or an expense.
+claim_payment.claim_payment_id: Unique identifier for this claim payment record.
+claim_payment.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+claim_reserve: A claim amount set aside for expected loss or expense payments.
+claim_reserve.claim_reserve_id: Unique identifier for this claim reserve record.
+claim_reserve.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+credit_claim_amount: A claim amount recorded as a credit.
+credit_claim_amount.credit_claim_amount_id: Unique identifier for this credit claim amount record.
+credit_claim_amount.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+credit_policy_amount: A policy amount recorded as a credit.
+credit_policy_amount.credit_policy_amount_id: Unique identifier for this credit policy amount record.
+credit_policy_amount.policy_amount_id: Policy entry that carries the monetary value and earning period.
+debit_claim_amount: A claim amount recorded as a debit.
+debit_claim_amount.debit_claim_amount_id: Unique identifier for this debit claim amount record.
+debit_claim_amount.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+debit_policy_amount: A policy amount recorded as a debit.
+debit_policy_amount.debit_policy_amount_id: Unique identifier for this debit policy amount record.
+debit_policy_amount.policy_amount_id: Policy entry that carries the monetary value and earning period.
+deductible_recovery: A recovery of the deductible portion of a claim.
+deductible_recovery.deductible_recovery_id: Unique identifier for this deductible recovery record.
+deductible_recovery.recovery_id: Recovery record linking this entry to the amount on the claim.
+direct_claim_amount: A claim amount for insurance written directly by the insurer.
+direct_claim_amount.direct_claim_amount_id: Unique identifier for this direct claim amount record.
+direct_claim_amount.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+direct_policy_amount: A policy amount for insurance written directly by the insurer.
+direct_policy_amount.direct_policy_amount_id: Unique identifier for this direct policy amount record.
+direct_policy_amount.policy_amount_id: Policy entry that carries the monetary value and earning period.
+expense_payment: A payment for the costs of handling a claim.
+expense_payment.expense_payment_id: Unique identifier for this expense payment record.
+expense_payment.claim_payment_id: Payment that links this disbursement to the amount on the claim.
+expense_recovery: A recovery of expenses incurred in handling a claim.
+expense_recovery.expense_recovery_id: Unique identifier for this expense recovery record.
+expense_recovery.recovery_id: Recovery record linking this entry to the amount on the claim.
+expense_reserve: An estimate of outstanding expenses for a claim.
+expense_reserve.expense_reserve_id: Unique identifier for this expense reserve record.
+expense_reserve.claim_reserve_id: Reserve that links this estimate to the amount on the claim.
+fee: A policy amount representing a charge for a service.
+fee.fee_id: Unique identifier for this fee record.
+fee.policy_amount_id: Policy entry that carries the monetary value and earning period.
+loss_payment: A payment compensating for a covered loss.
+loss_payment.loss_payment_id: Unique identifier for this loss payment record.
+loss_payment.claim_payment_id: Payment that links this disbursement to the amount on the claim.
+loss_recovery: An amount recovered against a loss.
+loss_recovery.loss_recovery_id: Unique identifier for this loss recovery record.
+loss_recovery.recovery_id: Recovery record linking this entry to the amount on the claim.
+loss_reserve: An estimate of outstanding payments for a loss.
+loss_reserve.loss_reserve_id: Unique identifier for this loss reserve record.
+loss_reserve.claim_reserve_id: Reserve that links this estimate to the amount on the claim.
+premium: A policy amount charged for insurance coverage.
+premium.premium_id: Unique identifier for this premium record.
+premium.policy_amount_id: Policy entry that carries the monetary value and earning period.
+recovery: A claim amount recovered to offset a loss or expense.
+recovery.recovery_id: Unique identifier for this recovery record.
+recovery.claim_amount_id: Claim entry that carries the monetary value, event date, and claim reference.
+reinsurance_recovery: A recovery from a reinsurer for its share of a claim.
+reinsurance_recovery.reinsurance_recovery_id: Unique identifier for this reinsurance recovery record.
+reinsurance_recovery.recovery_id: Recovery record linking this entry to the amount on the claim.
+salvage: A recovery from the remaining value of damaged property.
+salvage.salvage_id: Unique identifier for this salvage record.
+salvage.recovery_id: Recovery record linking this entry to the amount on the claim.
+subrogation: A recovery from a party responsible for a loss.
+subrogation.subrogation_id: Unique identifier for this subrogation record.
+subrogation.recovery_id: Recovery record linking this entry to the amount on the claim.
+surcharge: An additional charge applied to a policy.
+surcharge.surcharge_id: Unique identifier for this surcharge record.
+surcharge.policy_amount_id: Policy entry that carries the monetary value and earning period.
+tax: A policy amount representing a tax.
+tax.tax_id: Unique identifier for this tax record.
+tax.policy_amount_id: Policy entry that carries the monetary value and earning period.
+
+# Event
+audit: An endorsement associated with an audit.
+audit.audit_id: Unique identifier for this audit record.
+audit.endorsement_id: Endorsement that connects this change to its policy event.
+binding: A policy event recording a commitment to provide coverage.
+binding.binding_id: Unique identifier for this binding event record.
+binding.policy_event_id: Event record with the policy, event date, and effective date.
+business_event: An event in the course of conducting business.
+business_event.business_event_id: Unique identifier for this business event record.
+business_event.event_id: Underlying event to which this classification applies.
+cancel: A policy cancellation classified as flat, pro rata, or short rate.
+cancel.cancel_id: Unique identifier for this cancellation record.
+cancel.policy_event_id: Event record with the policy, event date, and effective date.
+claim_event: An event classified as claim-related. Its only foreign key identifies the event.
+claim_event.claim_event_id: Unique identifier for this claim event record.
+claim_event.event_id: Underlying event to which this classification applies.
+endorsement: A policy event that changes the terms of coverage.
+endorsement.endorsement_id: Unique identifier for this endorsement record.
+endorsement.policy_event_id: Event record with the policy, event date, and effective date.
+event: A recorded occurrence classified as a business, life, policy, or claim event.
+event.event_id: Unique identifier for this event record.
+flat: A cancellation effective from the beginning of the policy term.
+flat.flat_id: Unique identifier for this flat cancellation record.
+flat.cancel_id: Cancellation that identifies the underlying policy event.
+full_term: An endorsement that applies to the entire policy term.
+full_term.full_term_id: Unique identifier for this full-term endorsement record.
+full_term.endorsement_id: Endorsement that connects this change to its policy event.
+life_event: An event in a person's life.
+life_event.life_event_id: Unique identifier for this life event record.
+life_event.event_id: Underlying event to which this classification applies.
+mid_term: An endorsement that takes effect during the policy term.
+mid_term.mid_term_id: Unique identifier for this mid-term endorsement record.
+mid_term.endorsement_id: Endorsement that connects this change to its policy event.
+new_business: A policy event recording new insurance business.
+new_business.new_business_id: Unique identifier for this new business event record.
+new_business.policy_event_id: Event record with the policy, event date, and effective date.
+pre_qualification: A preliminary evaluation of eligibility for a policy.
+pre_qualification.pre_qualification_id: Unique identifier for this pre-qualification event record.
+pre_qualification.policy_event_id: Event record with the policy, event date, and effective date.
+pro_rata: A cancellation classified by a proportional allocation of premium over time.
+pro_rata.pro_rata_id: Unique identifier for this pro rata cancellation record.
+pro_rata.cancel_id: Cancellation that identifies the underlying policy event.
+quote: A policy event recording a proposed price for coverage.
+quote.quote_id: Unique identifier for this quote record.
+quote.policy_event_id: Event record with the policy, event date, and effective date.
+reinstatement: A policy event that restores a policy after a lapse or cancellation.
+reinstatement.reinstatement_id: Unique identifier for this reinstatement record.
+reinstatement.policy_event_id: Event record with the policy, event date, and effective date.
+renewal: A policy event continuing coverage for another term.
+renewal.renewal_id: Unique identifier for this renewal record.
+renewal.policy_event_id: Event record with the policy, event date, and effective date.
+short_rate: A cancellation classified by use of a short rate schedule.
+short_rate.short_rate_id: Unique identifier for this short rate cancellation record.
+short_rate.cancel_id: Cancellation that identifies the underlying policy event.
+
+# Product
+company: An insurance company associated with the jurisdictions in which it operates.
+company.company_id: Unique identifier for this company record.
+company.company_code: Code assigned to the company.
+company.company_name: Name of the insurance company.
+company.company_description: Description of the company's business.
+company_jurisdiction: A pairing of an insurance company and a geographic jurisdiction.
+company_jurisdiction.company_jurisdiction_id: Unique identifier for this company jurisdiction record.
+company_jurisdiction.company_id: Company operating in the jurisdiction.
+company_jurisdiction.geographic_location_id: Geographic area representing the jurisdiction.
+coverage: A type of insurance protection that can be offered through one or more products.
+coverage.coverage_id: Unique identifier for this coverage record.
+coverage.coverage_part_code: Part of the insurance contract to which the coverage belongs.
+coverage.coverage_type_id: Category of protection the coverage provides.
+coverage.coverage_name: Name of the protection offered.
+coverage.coverage_description: Description of the protection offered by the coverage.
+coverage.coverage_group_id: Group of related coverages containing this coverage.
+coverage_group: A collection of related coverages.
+coverage_group.coverage_group_id: Unique identifier for this coverage group record.
+coverage_group.coverage_group_name: Name used for the collection.
+coverage_group.coverage_group_description: Description of the coverages included in the group.
+coverage_level: A combination of limits and a deductible rate available for a coverage.
+coverage_level.coverage_level_id: Unique identifier for this coverage level record.
+coverage_level.coverage_id: Coverage available at this level.
+coverage_level.coverage_limit_type_id: Kind of limit that applies at this level.
+coverage_level.maximum_per_person_amount: Maximum amount applicable to one person.
+coverage_level.aggregate_limit_amount: Total limit across the losses subject to this coverage level.
+coverage_level.maximum_per_claim_amount: Maximum amount applicable to one claim.
+coverage_level.deductible_rate: Rate used to determine the deductible for this level.
+coverage_level.coverage_label_name: Display label for this combination of limits and deductible.
+coverage_limit_type: A category describing how a coverage limit applies.
+coverage_limit_type.coverage_limit_type_id: Unique identifier for this coverage limit type record.
+coverage_limit_type.coverage_limit_name: Name of the limit category.
+coverage_limit_type.coverage_limit_description: Explanation of how this type of limit applies.
+coverage_part: A named section of an insurance contract that groups coverages.
+coverage_part.coverage_part_code: Code identifying a contract section in both product and policy records.
+coverage_part.coverage_part_name: Name of the contract section.
+coverage_type: A classification of the protection a coverage provides.
+coverage_type.coverage_type_id: Unique identifier for this coverage type record.
+coverage_type.coverage_type_name: Name of the coverage category.
+coverage_type.coverage_type_description: Description of the kind of protection in this category.
+insurance_class: A broad classification of insurance business.
+insurance_class.insurance_class_id: Unique identifier for this insurance class record.
+insurance_class.insurance_class_name: Name of the class of insurance.
+insurance_class.insurance_class_description: Scope of business included in this class.
+line_of_business: A category of insurance business under which products are offered.
+line_of_business.line_of_business_id: Unique identifier for this line of business record.
+line_of_business.line_of_business_name: Name of the business line.
+line_of_business.line_of_business_description: Description of the risks or products in this line.
+line_of_business.line_of_business_code: Business code assigned to the line.
+line_of_business.line_of_business_group_id: Broader group to which the line belongs.
+line_of_business.insurance_class_id: Class of insurance assigned to the line.
+line_of_business_group: A grouping of related lines of insurance business.
+line_of_business_group.line_of_business_group_id: Unique identifier for this line of business group record.
+line_of_business_group.line_of_business_group_name: Name used for the group of lines.
+line_of_business_group.line_of_business_group_description: Description of the lines included in this group.
+product: An insurance offering within a line of business.
+product.product_id: Unique identifier for this product record.
+product.line_of_business_id: Business line under which the product is offered.
+product.licensed_product_name: Name under which the product is licensed.
+product.product_description: Description of the insurance offering.
+product_coverage: A link between a product and a coverage it offers.
+product_coverage.product_coverage_id: Unique identifier for this product and coverage pairing record.
+product_coverage.product_id: Product that offers this coverage.
+product_coverage.coverage_id: Protection available through the product.
+product_license: A license period for a company in a jurisdiction. The table has no direct product reference.
+product_license.product_license_id: Unique identifier for this product license record.
+product_license.company_jurisdiction_id: Company and jurisdiction to which the license applies.
+product_license.effective_date: Date the license period begins.
+product_license.expiration_date: Date the license period ends.
+rating_territory: A geographic classification used for insurance rating.
+rating_territory.rating_territory_id: Unique identifier for this rating territory record.
+rating_territory.rating_territory_assigning_organization_id: Identifier of the organization assigning the territory. No foreign key is declared.
+rating_territory.rating_territory_code: Territory code within the assigned code set.
+rating_territory.rating_territory_code_set_identifier: Identifier of the set of codes used to distinguish rating territories.
+rating_territory_geographic_location: A link between a rating territory and a place within it.
+rating_territory_geographic_location.rating_territory_geographic_location_id: Unique identifier for this territory and location pairing record.
+rating_territory_geographic_location.geographic_location_id: Place included in the rating territory.
+rating_territory_geographic_location.rating_territory_id: Territory containing the place.
+state: A state or similar geographic division identified by a code.
+state.state_code: Code used to associate geographic locations with a state.
+state.state_name: Full name of the state.

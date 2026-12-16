@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+docs/_build/
+docs/_static/explorer/
+docs/frontend/node_modules/
+docs/dictionary/
