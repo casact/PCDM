@@ -157,14 +157,16 @@ class DocumentationTests(unittest.TestCase):
     def test_concept_layout_clearance(self):
         model = conceptual_model(self.tables)
         self.check_clearance(model)
-        for item in model["concepts"].values():
-            item["box"] = item["grid_box"]
-        for link in model["relationships"]:
-            link["points"] = link["grid_points"]
-            if "label" in link:
-                link["label_at"] = link["grid_label_at"]
-        self.check_clearance(model)
-        self.check_connectors(model, 392)
+        for layout, junction in (("grid", 392), ("category", 408)):
+            with self.subTest(layout=layout):
+                for item in model["concepts"].values():
+                    item["box"] = item[f"{layout}_box"]
+                for link in model["relationships"]:
+                    link["points"] = link[f"{layout}_points"]
+                    if "label" in link:
+                        link["label_at"] = link[f"{layout}_label_at"]
+                self.check_clearance(model)
+                self.check_connectors(model, junction)
 
     def check_clearance(self, model):
         boxes = {}

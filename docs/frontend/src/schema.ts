@@ -46,13 +46,12 @@ export function cardinality(field: Field, referenced: Field): {
   };
 }
 
-// Show one hop in both directions, including tables in other subject areas.
-export function connections(schema: Schema, selected: string) {
+export function connections(schema: Schema, selected?: string) {
   return Object.values(schema.tables).flatMap((table) =>
     table.fields.flatMap((field) =>
       field.references.flatMap((ref) => {
         const target = ref.split(".")[0];
-        if (table.id !== selected && target !== selected) return [];
+        if (selected && table.id !== selected && target !== selected) return [];
         const referenced = schema.tables[target].fields.find(f => f.id === ref)!;
         return [{
           id: field.id + "->" + ref,
@@ -68,3 +67,43 @@ export function connections(schema: Schema, selected: string) {
 }
 
 export type Connection = ReturnType<typeof connections>[number];
+
+export function neighbors(links: Connection[], id: string) {
+  const tables = new Set<string>();
+  for (const { source, target } of links) {
+    if (source === id) tables.add(target);
+    if (target === id) tables.add(source);
+  }
+  tables.delete(id);
+  return tables;
+}
+
+// Keep the map fixed as focus moves. Include every table in the subject
+// and follow foreign keys in both directions up to its boundary.
+export function subjectGraph(links: Connection[], tables: string[]) {
+  const members = new Set(tables);
+  const relationships = links.filter(e => members.has(e.source) || members.has(e.target));
+  const ids = new Set([...tables, ...relationships.flatMap(e => [e.source, e.target])]);
+  return { ids, links: relationships };
+}
+
+// The subject graph includes both incoming and outgoing foreign keys.
+// Prefer destinations reachable from the selected table in each area.
+export function relatedAreas(schema: Schema, graph: ReturnType<typeof subjectGraph>, selected: string) {
+  const current = schema.tables[selected].domain;
+  const direct = neighbors(graph.links, selected);
+  const areas = new Map<string, string[]>();
+  for (const id of graph.ids) {
+    const { domain } = schema.tables[id];
+    if (domain === current) continue;
+    if (!areas.has(domain)) areas.set(domain, []);
+    areas.get(domain)!.push(id);
+  }
+  return Array.from(areas, ([domain, ids]) => {
+    const nearby = ids.filter(id => direct.has(id));
+    return {
+      domain, name: schema.domains[domain].name, direct: nearby.length > 0,
+      targets: (nearby.length ? nearby : ids).sort(),
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}

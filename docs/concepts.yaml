@@ -3,14 +3,37 @@ overview: >-
   This model shows how insurers connect policies, people, claims and payments.
   Each line represents a business relationship that can span several database tables.
 
-# Boxes give left, top, width and height. The grid_* coordinates describe
-# the alternate layout, with the same concepts and relationships.
+# Shaded regions follow the same category keys as the entity side rails.
+# Each polygon leaves a gutter for the adjacent group.
+category_regions:
+  reference:
+    title: [40, 49]
+    points: [[20, 20], [262, 20], [262, 724], [20, 724]]
+  major:
+    title: [310, 49]
+    points: [[292, 20], [1472, 20], [1472, 522], [292, 522], [292, 390], [604, 390], [604, 198], [292, 198]]
+  focal:
+    title: [330, 253]
+    points: [[292, 228], [574, 228], [574, 360], [292, 360]]
+  business:
+    title: [310, 596]
+    points: [[292, 552], [1150, 552], [1150, 892], [566, 892], [566, 724], [292, 724]]
+  money:
+    title: [1196, 580]
+    points: [[1180, 552], [1472, 552], [1472, 892], [1180, 892]]
+  event:
+    title: [32, 782]
+    points: [[20, 754], [536, 754], [536, 892], [20, 892]]
+
+# Boxes give left, top, width and height. The grid_* and category_* coordinates
+# place the same concepts and relationships in the two alternate layouts.
 concepts:
   product:
     name: Product
     kind: reference
     box: [100, 124, 150, 76]
     grid_box: [24, 64, 208, 76]
+    category_box: [64, 274, 160, 70]
     description: An insurance offering that can be sold to customers.
     tables: [product, product_license]
   account:
@@ -18,6 +41,7 @@ concepts:
     kind: major
     box: [322, 42, 164, 76]
     grid_box: [332, 64, 208, 76]
+    category_box: [354, 104, 182, 72]
     description: A way to group customers and their agreements.
     tables: [account, account_agreement, account_party_role]
   party:
@@ -25,6 +49,7 @@ concepts:
     kind: major
     box: [634, 32, 162, 80]
     grid_box: [640, 64, 208, 76]
+    category_box: [754, 104, 176, 72]
     description: A person, organization or group involved in an insurance relationship.
     tables: [party, person, organization, party_role]
   communication:
@@ -32,6 +57,7 @@ concepts:
     kind: major
     box: [934, 76, 208, 76]
     grid_box: [948, 64, 208, 76]
+    category_box: [1110, 104, 228, 72]
     description: A way to contact a party, including the party's preferences.
     tables: [communication_identity, party_communication]
   location_address:
@@ -39,12 +65,14 @@ concepts:
     kind: reference
     box: [1246, 84, 172, 84]
     grid_box: [1256, 64, 208, 76]
+    category_box: [64, 106, 182, 76]
     tables: [location_address]
   product_coverage:
     name: Product Coverage
     kind: reference
     box: [40, 284, 202, 84]
     grid_box: [24, 246, 208, 76]
+    category_box: [42, 440, 204, 76]
     description: A coverage offered as part of a product.
     tables: [product_coverage]
   agreement:
@@ -52,6 +80,7 @@ concepts:
     kind: focal
     box: [348, 212, 220, 84]
     grid_box: [332, 246, 208, 76]
+    category_box: [346, 274, 220, 70]
     description: Terms agreed to by parties, such as a policy or a reinsurance agreement.
     tables: [agreement, agreement_party_role]
   insurable_object:
@@ -59,6 +88,7 @@ concepts:
     kind: major
     box: [692, 228, 222, 76]
     grid_box: [640, 246, 208, 76]
+    category_box: [736, 262, 232, 76]
     description: The subject of insurance, such as a vehicle or a building.
     tables: [insurable_object, insurable_object_party_role]
   geographic_location:
@@ -66,6 +96,7 @@ concepts:
     kind: major
     box: [1076, 234, 204, 84]
     grid_box: [948, 246, 208, 76]
+    category_box: [1100, 262, 212, 76]
     description: A place where an object is located or a loss occurs.
     tables: [geographic_location, physical_location]
   coverage:
@@ -73,6 +104,7 @@ concepts:
     kind: reference
     box: [48, 480, 174, 76]
     grid_box: [24, 430, 208, 76]
+    category_box: [54, 616, 180, 76]
     description: A type of protection against loss that can be offered across products.
     tables: [coverage, coverage_type]
   policy:
@@ -80,24 +112,28 @@ concepts:
     kind: major
     box: [350, 414, 154, 76]
     grid_box: [332, 430, 208, 76]
+    category_box: [728, 432, 166, 76]
     tables: [policy, policy_coverage_part]
   policy_coverage_detail:
     name: Policy Coverage Detail
     kind: business
     box: [620, 404, 304, 96]
     grid_box: [640, 430, 208, 76]
+    category_box: [696, 616, 322, 80]
     tables: [policy_coverage_detail, claim_coverage]
   claim:
     name: Claim
     kind: major
     box: [1136, 410, 174, 84]
     grid_box: [948, 430, 208, 76]
+    category_box: [1200, 432, 164, 76]
     tables: [claim, claim_coverage, occurrence]
   reinsurance_coverage:
     name: Reinsurance Coverage
     kind: business
     box: [34, 620, 196, 84]
     grid_box: [24, 636, 208, 76]
+    category_box: [338, 616, 228, 80]
     description: Protection provided to an insurer under a reinsurance agreement. PCDM has no separate reinsurance coverage table.
     tables: [reinsurance_agreement, reinsurance_recovery]
   reinsurance_agreement:
@@ -105,6 +141,7 @@ concepts:
     kind: major
     box: [354, 620, 212, 84]
     grid_box: [332, 636, 208, 76]
+    category_box: [338, 432, 228, 76]
     description: An agreement under which a reinsurer takes on risk from an insurer.
     tables: [reinsurance_agreement]
   policy_limit:
@@ -112,18 +149,21 @@ concepts:
     kind: business
     box: [592, 616, 176, 76]
     grid_box: [640, 636, 208, 76]
+    category_box: [596, 802, 176, 72]
     tables: [policy_limit]
   policy_deductible:
     name: Policy Deductible
     kind: business
     box: [814, 622, 192, 84]
     grid_box: [948, 636, 208, 76]
+    category_box: [898, 802, 212, 72]
     tables: [policy_deductible]
   money:
     name: Money
     kind: money
     box: [1198, 564, 164, 76]
     grid_box: [1256, 636, 208, 76]
+    category_box: [1244, 714, 180, 80]
     description: Financial amounts such as premiums, reserves, payments and recoveries.
     tables: [claim_amount, policy_amount, premium, claim_payment, recovery]
   event:
@@ -131,6 +171,7 @@ concepts:
     kind: event
     box: [52, 800, 148, 76]
     grid_box: [24, 802, 208, 76]
+    category_box: [50, 802, 156, 72]
     description: Something that happens during the insurance process, such as a policy renewal.
     tables: [event, business_event, policy_event, claim_event]
   activity:
@@ -138,6 +179,7 @@ concepts:
     kind: event
     box: [312, 800, 158, 76]
     grid_box: [332, 802, 208, 76]
+    category_box: [338, 802, 164, 72]
     description: Work associated with an event. PCDM has no separate activity table.
     tables: []
 
@@ -156,6 +198,8 @@ relationships:
     points: [[634, 80], [486, 80]]
     grid_points: [[640, 110], [540, 110]]
     grid_label_at: [590, 74]
+    category_points: [[754, 148], [536, 148]]
+    category_label_at: [645, 116]
   - entities: [party, communication]
     description: A party specifies contact methods and preferences.
     color: blue
@@ -165,6 +209,8 @@ relationships:
     points: [[796, 96], [934, 96]]
     grid_points: [[848, 119], [948, 119]]
     grid_label_at: [912, 177]
+    category_points: [[930, 116], [1110, 116]]
+    category_label_at: [1020, 155]
   - entities: [party, agreement]
     description: An agreement identifies the parties it covers.
     color: blue
@@ -174,6 +220,8 @@ relationships:
     points: [[672, 112], [672, 154], [514, 154], [514, 212]]
     grid_points: [[688, 140], [688, 198], [504, 198], [504, 246]]
     grid_label_at: [595, 170]
+    category_points: [[766, 176], [766, 214], [550, 214], [550, 274]]
+    category_label_at: [655, 242]
   - entities: [party, insurable_object]
     description: A party can have an interest in an insured object.
     color: blue
@@ -183,6 +231,8 @@ relationships:
     points: [[752, 112], [752, 228]]
     grid_points: [[744, 140], [744, 246]]
     grid_label_at: [802, 197]
+    category_points: [[874, 176], [874, 262]]
+    category_label_at: [820, 221]
   - entities: [party, claim]
     description: A party takes a role in a claim.
     color: blue
@@ -192,6 +242,8 @@ relationships:
     points: [[796, 54], [1452, 54], [1452, 452], [1310, 452]]
     grid_points: [[806, 64], [806, 20], [1480, 20], [1480, 468], [1156, 468]]
     grid_label_at: [1360, 42]
+    category_points: [[910, 176], [910, 224], [1408, 224], [1408, 458], [1364, 458]]
+    category_label_at: [1220, 202]
   - entities: [account, agreement]
     description: An account groups related agreements.
     dashed: true
@@ -202,6 +254,8 @@ relationships:
     points: [[404, 118], [404, 212]]
     grid_points: [[436, 140], [436, 246]]
     grid_label_at: [376, 192]
+    category_points: [[462, 176], [462, 274]]
+    category_label_at: [506, 222]
   - entities: [communication, location_address]
     description: A mailing address can serve as a contact method.
     dashed: true
@@ -212,6 +266,8 @@ relationships:
     points: [[1142, 128], [1246, 128]]
     grid_points: [[1156, 110], [1256, 110]]
     grid_label_at: [1206, 86]
+    category_points: [[1186, 104], [1186, 66], [184, 66], [184, 106]]
+    category_label_at: [1026, 45]
   - entities: [product, agreement]
     description: An agreement identifies the product offered.
     dashed: true
@@ -222,6 +278,8 @@ relationships:
     points: [[250, 162], [296, 162], [296, 240], [348, 240]]
     grid_points: [[232, 102], [282, 102], [282, 284], [332, 284]]
     grid_label_at: [206, 194]
+    category_points: [[224, 310], [346, 310]]
+    category_label_at: [276, 268]
   - entities: [product, product_coverage]
     description: A product offers a set of coverages.
     color: red
@@ -231,6 +289,8 @@ relationships:
     points: [[154, 200], [154, 284]]
     grid_points: [[110, 140], [110, 246]]
     grid_label_at: [60, 194]
+    category_points: [[144, 344], [144, 440]]
+    category_label_at: [85, 392]
   - entities: [product_coverage, coverage]
     description: A product offering identifies the coverage it provides.
     dashed: true
@@ -241,6 +301,8 @@ relationships:
     points: [[132, 368], [132, 480]]
     grid_points: [[128, 322], [128, 430]]
     grid_label_at: [195, 376]
+    category_points: [[90, 516], [90, 616]]
+    category_label_at: [150, 543]
   - entities: [agreement, policy]
     description: A policy is a type of agreement.
     color: black
@@ -250,12 +312,15 @@ relationships:
     points: [[446, 366], [446, 414]]
     grid_points: [[446, 392], [446, 430]]
     grid_label_at: [483, 362]
+    category_points: [[446, 408], [798, 408], [798, 432]]
+    category_label_at: [477, 386]
   - entities: [agreement, reinsurance_agreement]
     description: A reinsurance agreement is a type of agreement.
     color: black
     ends: [subtype, plain]
     points: [[446, 366], [288, 366], [288, 602], [378, 602], [378, 620]]
     grid_points: [[446, 392], [282, 392], [282, 604], [383, 604], [383, 636]]
+    category_points: [[446, 408], [446, 432]]
   - entities: [policy, reinsurance_agreement]
     description: A policy can be associated with a reinsurance agreement.
     color: blue
@@ -265,6 +330,8 @@ relationships:
     points: [[446, 490], [446, 620]]
     grid_points: [[446, 506], [446, 636]]
     grid_label_at: [367, 576]
+    category_points: [[728, 466], [566, 466]]
+    category_label_at: [647, 435]
   - entities: [policy, policy_coverage_detail]
     description: A policy specifies the terms of each coverage.
     color: blue
@@ -274,6 +341,8 @@ relationships:
     points: [[504, 452], [620, 452]]
     grid_points: [[540, 468], [640, 468]]
     grid_label_at: [590, 432]
+    category_points: [[796, 508], [796, 616]]
+    category_label_at: [856, 578]
   - entities: [policy, claim]
     description: A claim may initially be associated with a policy.
     dashed: true
@@ -284,6 +353,8 @@ relationships:
     points: [[482, 414], [482, 364], [1168, 364], [1168, 410]]
     grid_points: [[514, 430], [514, 390], [990, 390], [990, 430]]
     grid_label_at: [900, 374]
+    category_points: [[894, 474], [1200, 474]]
+    category_label_at: [1064, 452]
   - entities: [insurable_object, policy_coverage_detail]
     description: A coverage detail identifies the object protected.
     color: black
@@ -293,6 +364,8 @@ relationships:
     points: [[752, 304], [752, 404]]
     grid_points: [[744, 322], [744, 430]]
     grid_label_at: [656, 354]
+    category_points: [[950, 338], [950, 616]]
+    category_label_at: [1016, 542]
   - entities: [insurable_object, claim]
     description: A claim can involve an insured object.
     color: black
@@ -302,6 +375,8 @@ relationships:
     points: [[850, 304], [850, 344], [1212, 344], [1212, 410]]
     grid_points: [[812, 322], [812, 358], [1048, 358], [1048, 430]]
     grid_label_at: [921, 339]
+    category_points: [[968, 314], [1020, 314], [1020, 382], [1222, 382], [1222, 432]]
+    category_label_at: [1110, 362]
   - entities: [insurable_object, geographic_location]
     description: A location identifies the site of an object.
     dashed: true
@@ -312,6 +387,8 @@ relationships:
     points: [[914, 266], [1076, 266]]
     grid_points: [[848, 284], [948, 284]]
     grid_label_at: [898, 258]
+    category_points: [[968, 278], [1100, 278]]
+    category_label_at: [1034, 258]
   - entities: [geographic_location, location_address]
     description: An address identifies a specific place.
     dashed: true
@@ -322,6 +399,8 @@ relationships:
     points: [[1264, 234], [1264, 168]]
     grid_points: [[1108, 246], [1108, 192], [1360, 192], [1360, 140]]
     grid_label_at: [1192, 166]
+    category_points: [[1312, 300], [1454, 300], [1454, 18], [22, 18], [22, 144], [64, 144]]
+    category_label_at: [680, 44]
   - entities: [geographic_location, claim]
     description: A loss can occur at a particular location.
     dashed: true
@@ -332,6 +411,8 @@ relationships:
     points: [[1254, 318], [1254, 410]]
     grid_points: [[1112, 322], [1112, 430]]
     grid_label_at: [1194, 376]
+    category_points: [[1290, 338], [1290, 432]]
+    category_label_at: [1340, 382]
   - entities: [coverage, policy_coverage_detail]
     description: The policy detail applies the selected coverage.
     color: red
@@ -341,6 +422,8 @@ relationships:
     points: [[222, 540], [660, 540], [660, 500]]
     grid_points: [[210, 506], [210, 548], [674, 548], [674, 506]]
     grid_label_at: [552, 527]
+    category_points: [[208, 616], [208, 566], [730, 566], [730, 616]]
+    category_label_at: [640, 546]
   - entities: [coverage, reinsurance_coverage]
     description: A coverage can be defined for reinsurance.
     color: red
@@ -350,6 +433,8 @@ relationships:
     points: [[132, 556], [132, 620]]
     grid_points: [[128, 506], [128, 636]]
     grid_label_at: [206, 577]
+    category_points: [[234, 650], [338, 650]]
+    category_label_at: [286, 688]
   - entities: [policy_coverage_detail, claim]
     description: Coverage terms help determine how a claim may be settled.
     color: black
@@ -359,6 +444,8 @@ relationships:
     points: [[924, 452], [1136, 452]]
     grid_points: [[848, 472], [948, 472]]
     grid_label_at: [937, 533]
+    category_points: [[1018, 634], [1084, 634], [1084, 498], [1200, 498]]
+    category_label_at: [1176, 615]
   - entities: [policy_coverage_detail, policy_limit]
     description: A limit caps the amount payable under the coverage.
     dashed: true
@@ -369,6 +456,8 @@ relationships:
     points: [[710, 500], [710, 616]]
     grid_points: [[726, 506], [726, 636]]
     grid_label_at: [642, 582]
+    category_points: [[734, 696], [734, 802]]
+    category_label_at: [658, 770]
   - entities: [policy_coverage_detail, policy_deductible]
     description: A deductible specifies the share of loss retained by the insured.
     dashed: true
@@ -379,6 +468,8 @@ relationships:
     points: [[850, 500], [850, 622]]
     grid_points: [[768, 506], [768, 582], [1052, 582], [1052, 636]]
     grid_label_at: [909, 609]
+    category_points: [[976, 696], [976, 802]]
+    category_label_at: [1054, 773]
   - entities: [policy_coverage_detail, money]
     description: Amounts can be recorded for a particular coverage.
     dashed: true
@@ -389,6 +480,8 @@ relationships:
     points: [[892, 500], [892, 590], [1198, 590]]
     grid_points: [[804, 506], [804, 562], [1300, 562], [1300, 636]]
     grid_label_at: [1220, 528]
+    category_points: [[1018, 674], [1274, 674], [1274, 714]]
+    category_label_at: [1145, 654]
   - entities: [claim, money]
     description: A claim can have reserves and payments.
     dashed: true
@@ -399,6 +492,8 @@ relationships:
     points: [[1280, 494], [1280, 564]]
     grid_points: [[1100, 506], [1100, 600], [1410, 600], [1410, 636]]
     grid_label_at: [1394, 565]
+    category_points: [[1350, 508], [1350, 714]]
+    category_label_at: [1404, 618]
   - entities: [reinsurance_agreement, reinsurance_coverage]
     description: A reinsurance agreement specifies its coverages.
     color: blue
@@ -408,6 +503,8 @@ relationships:
     points: [[354, 662], [230, 662]]
     grid_points: [[332, 680], [232, 680]]
     grid_label_at: [282, 644]
+    category_points: [[494, 508], [494, 616]]
+    category_label_at: [550, 588]
   - entities: [reinsurance_coverage, money]
     description: Reinsurance coverage can give rise to recoveries.
     dashed: true
@@ -418,6 +515,8 @@ relationships:
     points: [[148, 704], [148, 740], [1280, 740], [1280, 640]]
     grid_points: [[128, 712], [128, 748], [1360, 748], [1360, 712]]
     grid_label_at: [1074, 728]
+    category_points: [[446, 696], [446, 742], [1244, 742]]
+    category_label_at: [1120, 722]
   - entities: [event, activity]
     description: An event can lead to several activities.
     dashed: true
@@ -425,3 +524,4 @@ relationships:
     ends: [optional-one, optional-many]
     points: [[200, 838], [312, 838]]
     grid_points: [[232, 840], [332, 840]]
+    category_points: [[206, 838], [338, 838]]
