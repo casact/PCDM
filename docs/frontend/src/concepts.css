@@ -7,19 +7,14 @@
 .pcdm-concept-map:fullscreen { margin: 0; border-radius: 0; }
 .pcdm-concept-map:fullscreen .pcdm-body { flex: 1; min-height: 0; }
 .pcdm-map-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.pcdm-map-controls button:disabled { opacity: 0.55; cursor: default; }
-.pcdm-layout-toggle { display: inline-flex; align-items: center; gap: 0.4rem; }
-.pcdm-toolbar .pcdm-layout-toggle[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
-}
 .pcdm-canvas[data-transitioning="true"] .pcdm-sheet a.pcdm-concept { pointer-events: none; }
-.pcdm-canvas[data-layout="grid"] .pcdm-link text {
+.pcdm-canvas:is([data-layout="grid"], [data-layout="category"]) .pcdm-link text {
   font-size: 17px;
   letter-spacing: -0.015em;
 }
-.pcdm-concept-map .pcdm-toolbar label { margin-right: auto; }
+.pcdm-concept-map .pcdm-toolbar > label { margin-right: auto; }
+.pcdm-layout-select { cursor: pointer; }
+.pcdm-layout-select option { background: var(--paper); color: var(--pst-color-text-base); }
 .pcdm-concept-map .pcdm-toolbar select { max-width: 100%; }
 .pcdm-concept-map .pcdm-body {
   height: clamp(500px, 44vw, 840px);
@@ -40,6 +35,26 @@
 .pcdm-concept-map [data-kind="reference"] { --kind: #d9579d; }
 .pcdm-concept-map [data-kind="event"] { --kind: #8ab73b; }
 .pcdm-concept-map [data-kind="money"] { --kind: #0d9f68; }
+
+.pcdm-regions { opacity: 0; pointer-events: none; }
+.pcdm-regions polygon {
+  fill: var(--kind);
+  stroke: var(--kind);
+  opacity: 0.14;
+  stroke-linejoin: round;
+  stroke-width: 16;
+}
+.pcdm-regions text {
+  font-size: 22px;
+  font-weight: 700;
+  fill: color-mix(in srgb, var(--kind) 38%, var(--pst-color-text-base));
+}
+.pcdm-canvas[data-layout="category"] .pcdm-regions { opacity: 1; }
+.pcdm-canvas[data-layout="category"] .pcdm-event-divider { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pcdm-regions, .pcdm-event-divider { transition: opacity 260ms; }
+  .pcdm-canvas[data-layout="category"] .pcdm-regions { transition-delay: 220ms; }
+}
 
 .pcdm-category-key {
   display: flex;
@@ -156,6 +171,24 @@
   stroke: currentColor;
   pointer-events: stroke;
 }
+.pcdm-relationship { cursor: pointer; text-decoration: none; }
+.pcdm-relationship .pcdm-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+}
+.pcdm-relationship .pcdm-junction { pointer-events: all; }
+.pcdm-relationship:is(:hover, :focus-visible, [aria-current]) .pcdm-link {
+  stroke-width: 4;
+}
+.pcdm-relationship:is(:hover, :focus-visible, [aria-current]) text { font-weight: 700; }
+.pcdm-relationship:focus-visible { outline: none; }
+.pcdm-relationship:focus-visible .pcdm-hit { stroke: color-mix(in srgb, var(--accent) 20%, transparent); }
+.pcdm-sheet:has(.pcdm-relationship[aria-current]) .pcdm-concept[data-related="true"] {
+  --fill: color-mix(in srgb, var(--kind) 12%, var(--paper));
+  border-color: var(--kind);
+}
 .pcdm-link[data-color="blue"] { color: #164fc4; }
 .pcdm-link[data-color="red"] { color: #bd2632; }
 .pcdm-link .pcdm-clearance { stroke: var(--pst-color-surface); stroke-width: 10; }
@@ -172,7 +205,7 @@
 }
 .pcdm-link:is(:hover, [data-active="true"]) { stroke-width: 3; }
 .pcdm-link:is(:hover, [data-active="true"]) text { font-weight: 600; }
-.pcdm-sheet:has([data-active="true"]) .pcdm-link[data-active="false"]:not(:hover) {
+.pcdm-sheet:has([data-active="true"]) .pcdm-relationship:not(:hover, :focus-visible) .pcdm-link[data-active="false"] {
   stroke: color-mix(in srgb, currentColor 55%, var(--pst-color-surface));
 }
 
@@ -205,7 +238,13 @@
 
 @media (max-width: 800px) {
   .pcdm-concept-map .pcdm-toolbar { gap: 0.45rem; justify-content: flex-start; }
-  .pcdm-concept-map .pcdm-toolbar label { flex-basis: 100%; }
+  .pcdm-concept-map .pcdm-toolbar label {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
   .pcdm-map-controls { display: contents; }
   .pcdm-category-key {
     display: grid;

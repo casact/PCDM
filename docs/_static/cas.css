@@ -129,13 +129,13 @@ h1, h2, h3 { color: var(--cas-heading); font-weight: 700; }
   .bd-header .navbar-brand img { max-height: 3.75rem; }
 }
 
-.btn-primary, .pcdm-toolbar button {
+.btn-primary, .pcdm-toolbar :is(button, .pcdm-layout-select) {
   background: var(--cas-navy);
   color: white;
   border-color: var(--cas-navy);
   font-weight: 600;
 }
-.btn-primary:hover, .pcdm-toolbar button:hover, .pcdm-toolbar button[aria-pressed="true"] {
+.btn-primary:hover, .pcdm-toolbar :is(button, .pcdm-layout-select):hover, .pcdm-toolbar button[aria-pressed="true"] {
   background: var(--cas-gold);
   color: var(--cas-navy-dark);
   border-color: var(--cas-gold);

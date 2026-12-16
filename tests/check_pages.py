@@ -87,6 +87,46 @@ class QuietHandler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
+def check_layouts(page):
+    selector = page.get_by_role("combobox", name="Layout", exact=True)
+    expect(selector.locator("option")).to_have_text(["Relationships", "Grid", "By category"])
+
+    def switch(layout):
+        selector.select_option(layout)
+        page.locator(f'.pcdm-canvas[data-layout="{layout}"][data-transitioning="false"]').wait_for()
+
+    switch("category")
+    regions = page.locator(".pcdm-regions")
+    expect(regions).to_have_css("opacity", "1")
+    expect(regions.locator("polygon")).to_have_count(6)
+    assert regions.locator("polygon").evaluate_all(
+        "areas => areas.every(area => { const opacity = +getComputedStyle(area).opacity; return opacity > 0 && opacity < 1; })"
+    )
+    # Card offsets and SVG points are both in the unscaled model coordinates.
+    outside = page.locator(".pcdm-concept").evaluate_all("""cards => cards.filter(card => {
+        const area = document.querySelector(`.pcdm-regions [data-kind="${card.dataset.kind}"] polygon`);
+        const x = card.offsetLeft, y = card.offsetTop;
+        return !area || [x, x + card.offsetWidth].some(left =>
+            [y, y + card.offsetHeight].some(top => !area.isPointInFill(new DOMPoint(left, top))));
+    }).map(card => card.textContent)""")
+    if outside:
+        raise AssertionError(f"Concepts outside their category regions: {outside}")
+    card = page.locator('a.pcdm-concept[href="#concept-party"]')
+    origin = card.evaluate("el => el.offsetLeft")
+    card.press("Shift+ArrowRight")
+    expect(card).to_have_css("left", f"{origin + 10}px")
+    switch("grid")
+    expect(regions).to_have_css("opacity", "0")
+    reset = page.get_by_role("button", name="Reset layout")
+    expect(reset).to_be_enabled()
+    reset.click()
+    switch("category")
+    expect(card).to_have_css("left", f"{origin + 10}px")
+    reset.click()
+    expect(card).to_have_css("left", f"{origin}px")
+    switch("relationships")
+
+
 def check_navigation(root):
     errors = []
 
@@ -102,10 +142,27 @@ def check_navigation(root):
         page.goto(root.rstrip("/"))
         expect(page).to_have_url(root)
         expect(page.locator(".pcdm-preview .pcdm-concept").first).to_be_visible()
+        expect(page.locator(".pcdm-preview a")).to_have_count(0)
         page.get_by_role("button", name="Dark mode").click()
         page.locator(".pcdm-tile").get_by_text("Data model", exact=True).click()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         expect(page.locator('aside[aria-label="Concept details"]')).to_be_visible()
+        details = page.locator('aside[aria-label="Relationship details"]')
+        page.locator('a[href="#relationship-policy-claim"] text').click()
+        expect(details.locator("strong")).to_have_text("Policy — Claim")
+        expect(details.locator(".pcdm-count")).to_have_text(["Zero or one per Claim", "Zero or more per Policy"])
+        check_layouts(page)
+        expect(details.locator("strong")).to_have_text("Policy — Claim")
+        details.get_by_role("link", name="Claim", exact=True).click()
+        expect(page).to_have_url(root + "model/#concept-claim")
+        page.go_back()
+        expect(details.locator("strong")).to_have_text("Policy — Claim")
+        page.get_by_role("link", name="Event — Activity").click()
+        expect(details).to_contain_text("An event can lead to several activities.")
+        page.get_by_role("link", name="Agreement subtypes").press("Enter")
+        expect(details.locator(".pcdm-field small")).to_have_text(["Supertype", "Subtype", "Subtype"])
+        details.get_by_role("link", name="All concepts").click()
+        expect(page.locator('aside[aria-label="Concept details"] strong')).to_contain_text("Version")
         page.locator("#subject-areas").get_by_role("link", name="Claim", exact=True).click()
         expect(page.locator(".pcdm-card.active")).to_be_visible()
         page.locator(".pcdm-field a", has_text="policy_coverage_detail.policy_coverage_detail_id").click()

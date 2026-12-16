@@ -7,13 +7,13 @@ type Box = Model["concepts"][string]["box"];
 type Link = Model["relationships"][number];
 const zero: Point = [0, 0];
 
-export function gridLayout(model: Model): Model {
+export function alternateLayout(model: Model, style: "grid" | "category"): Model {
   const concepts = { ...model.concepts };
   for (const [id, item] of Object.entries(concepts)) {
-    concepts[id] = { ...item, box: item.grid_box };
+    concepts[id] = { ...item, box: item[`${style}_box`] };
   }
   const relationships = model.relationships.map(link => ({
-    ...link, points: link.grid_points, label_at: link.grid_label_at,
+    ...link, points: link[`${style}_points`], label_at: link[`${style}_label_at`],
   }));
   return { ...model, concepts, relationships };
 }

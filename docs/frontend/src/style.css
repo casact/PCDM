@@ -140,6 +140,14 @@
 
 .pcdm-field small { margin-bottom: 0.3rem; }
 
+.pcdm-count {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+.pcdm-count svg { flex-shrink: 0; }
+
 @media (max-width: 800px) {
   .pcdm-tables .pcdm-toolbar { gap: 0.5rem; padding: 0.75rem; }
   .pcdm-tables .pcdm-toolbar label { width: 100%; flex-wrap: nowrap; }

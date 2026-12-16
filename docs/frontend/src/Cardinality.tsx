@@ -30,15 +30,21 @@ export function Endpoint({ kind, at: [x, y], toward, shared = false }: {
   );
 }
 
+export function CardinalityMark({ kind }: { kind: Cardinality }) {
+  return (
+    <svg width="46" height="24" aria-hidden="true" className="pcdm-mark">
+      <path d="M2 12 H45" />
+      <Endpoint kind={kind} at={[2, 12]} toward={[45, 12]} />
+    </svg>
+  );
+}
+
 export function CardinalityKey() {
   return (
     <div className="pcdm-cardinality-key">
       {Object.entries(cardinalities).map(([kind, label]) => (
         <span key={kind}>
-          <svg width="46" height="24" aria-hidden="true" className="pcdm-mark">
-            <path d="M2 1 V23 M2 12 H45" />
-            <Endpoint kind={kind as End} at={[2, 12]} toward={[45, 12]} />
-          </svg>
+          <CardinalityMark kind={kind as Cardinality} />
           {label}
         </span>
       ))}
