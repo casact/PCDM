@@ -1,6 +1,7 @@
 """Validate the dirhtml artifact and exercise it at the GitHub Pages project path."""
 
 import json
+import re
 from functools import partial
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -127,6 +128,78 @@ def check_layouts(page):
     switch("relationships")
 
 
+def check_table_navigation(page):
+    active = page.locator(".pcdm-card.active a")
+    claim = page.locator('.react-flow__node[data-id="claim"]')
+    folder = page.locator('.react-flow__node[data-id="claim_folder"]')
+    occurrence = page.locator('.react-flow__node[data-id="occurrence"]')
+    edge = page.locator('.react-flow__edge[data-id^="claim.occurrence_id->"]')
+    expect(active).to_have_text("claim_coverage")
+    expect(claim).to_be_in_viewport()
+    expect(claim).not_to_have_class(re.compile("pcdm-distant"))
+    expect(folder).to_have_class(re.compile("pcdm-distant"))
+    expect(occurrence).to_have_class(re.compile("pcdm-distant"))
+    expect(edge).to_have_class(re.compile("pcdm-distant"))
+    edge.press("Enter")
+    expect(occurrence).not_to_have_class(re.compile("pcdm-distant"))
+    views = page.get_by_role("group", name="Side panel view")
+    views.get_by_role("button", name="SQL").click()
+    query = page.locator(".pcdm-query pre").first
+    expect(query).to_contain_text("FROM claim AS a")
+    expect(query).to_contain_text("LEFT JOIN occurrence AS b")
+    views.get_by_role("button", name="Fields").click()
+    edge.press("Escape")
+    expect(occurrence).to_have_class(re.compile("pcdm-distant"))
+    row = folder.locator(".pcdm-row").first
+    origin = folder.evaluate("node => node.style.transform")
+    row.hover()
+    box = row.bounding_box()
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] / 2 + 24, box["y"] + box["height"] / 2, steps=6)
+    page.mouse.up()
+    position = folder.evaluate("node => node.style.transform")
+    assert position != origin
+    expect(active).to_have_text("claim_coverage")
+    row.click()
+    expect(active).to_have_text("claim_folder")
+    expect(page.locator(".pcdm-toolbar select")).to_have_value("claim_folder")
+    expect(page.locator('.pcdm-tables aside strong')).to_have_text("claim_folder")
+    expect(folder).not_to_have_class(re.compile("pcdm-distant"))
+    assert folder.evaluate("node => node.style.transform") == position
+    claim.locator("header small").click()
+    expect(active).to_have_text("claim")
+    expect(occurrence).not_to_have_class(re.compile("pcdm-distant"))
+    expect(edge).not_to_have_class(re.compile("pcdm-distant"))
+    page.go_back()
+    expect(active).to_have_text("claim_folder")
+    page.go_back()
+    expect(active).to_have_text("claim_coverage")
+
+
+def check_related_areas(page, root):
+    trigger = page.get_by_role("button", name="Related areas")
+    menu = page.get_by_role("navigation", name="Related subject areas")
+    trigger.click()
+    expect(menu.locator("b")).to_have_text(["Policy", "Assessment", "Insurable Object", "Money", "Party"])
+    menu.get_by_role("link", name="Policy policy_coverage_detail").press("Escape")
+    expect(trigger).to_be_focused()
+    expect(menu).not_to_be_visible()
+    trigger.press("Enter")
+    menu.get_by_role("link", name="Policy policy_coverage_detail").click()
+    expect(page).to_have_url(root + "model/policy/#policy_coverage_detail")
+    expect(page.locator(".pcdm-card.active a")).to_have_text("policy_coverage_detail")
+    trigger.click()
+    menu.get_by_role("link", name="Claim claim_coverage").click()
+    expect(page).to_have_url(root + "model/claim/#claim_coverage")
+    trigger.click()
+    menu.locator("summary", has_text="Money").click()
+    menu.get_by_role("link", name="claim_payment").click()
+    expect(page).to_have_url(root + "model/money/#claim_payment")
+    expect(page.locator(".pcdm-card.active a")).to_have_text("claim_payment")
+    page.go_back()
+    expect(page.locator(".pcdm-card.active a")).to_have_text("claim_coverage")
+
+
 def check_navigation(root):
     errors = []
 
@@ -165,6 +238,31 @@ def check_navigation(root):
         expect(page.locator('aside[aria-label="Concept details"] strong')).to_contain_text("Version")
         page.locator("#subject-areas").get_by_role("link", name="Claim", exact=True).click()
         expect(page.locator(".pcdm-card.active")).to_be_visible()
+        check_table_navigation(page)
+        check_related_areas(page, root)
+        views = page.get_by_role("group", name="Side panel view")
+        fields = views.get_by_role("button", name="Fields")
+        sql = views.get_by_role("button", name="SQL")
+        expect(fields).to_have_attribute("aria-pressed", "true")
+        sql.click()
+        queries = page.locator(".pcdm-query pre")
+        expect(queries.first).to_contain_text("FROM claim_coverage")
+        expect(queries.nth(1)).to_contain_text("GROUP BY claim_id")
+        edge = page.locator('.react-flow__edge[data-id*="->policy_coverage_detail."]')
+        edge.click()
+        expect(sql).to_have_attribute("aria-pressed", "true")
+        expect(queries.first).to_contain_text("LEFT JOIN policy_coverage_detail AS b")
+        expect(queries.nth(1)).to_contain_text("GROUP BY a.claim_coverage_id")
+        fields.click()
+        expect(queries).to_have_count(0)
+        expect(details.locator(".pcdm-field a")).to_have_text([
+            "claim_coverage.policy_coverage_detail_id", "policy_coverage_detail.policy_coverage_detail_id",
+        ])
+        details.get_by_role("button", name="Back to claim_coverage").click()
+        edge.press("Enter")
+        expect(details).to_be_visible()
+        edge.press("Escape")
+        expect(page.locator('aside[aria-label="Table details"]')).to_be_visible()
         page.locator(".pcdm-field a", has_text="policy_coverage_detail.policy_coverage_detail_id").click()
         policy = root + "model/policy/#policy_coverage_detail"
         expect(page).to_have_url(policy)
@@ -173,8 +271,11 @@ def check_navigation(root):
         expect(page).to_have_url(root + "dictionary/policy_coverage_detail/")
         page.get_by_role("link", name="View in Policy diagram").click()
         expect(page).to_have_url(policy)
+        sql.click()
+        expect(queries.first).to_contain_text("FROM policy_coverage_detail")
         page.locator(".pcdm-toolbar select").select_option("policy")
         expect(page).to_have_url(root + "model/policy/#policy")
+        expect(queries.first).to_contain_text("ORDER BY policy_id")
         page.reload()
         expect(page.locator(".pcdm-card.active a")).to_have_text("policy")
 

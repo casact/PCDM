@@ -40,6 +40,53 @@
 .pcdm-tables .pcdm-toolbar { justify-content: flex-start; }
 .pcdm-tables .pcdm-toolbar label { margin-right: auto; max-width: 100%; }
 .pcdm-tables .pcdm-toolbar select { max-width: 100%; min-width: 0; }
+.pcdm-related { position: relative; }
+.pcdm-related button { display: flex; align-items: center; gap: 0.65rem; }
+.pcdm-related button svg { width: 0.75rem; }
+.pcdm-related button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pcdm-related nav {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(21rem, 80vw);
+  max-height: min(55vh, 24rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px #0002;
+}
+.pcdm-related nav small {
+  padding: 0.4rem 0.8rem;
+  background: var(--pst-color-surface);
+  font-weight: 600;
+}
+.pcdm-related :is(a, summary) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.8rem;
+  color: var(--accent);
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pcdm-related :is(b, span) { min-width: 0; overflow-wrap: anywhere; }
+.pcdm-related :is(a, summary):is(:hover, :focus-visible) { background: var(--cas-tint); }
+.pcdm-related :is(a, summary)::after { content: "→" / ""; }
+.pcdm-related summary::after { content: "⌄" / ""; }
+.pcdm-related details[open] summary::after { transform: rotate(180deg); }
+.pcdm-related span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--pst-color-text-muted);
+  text-align: right;
+}
+.pcdm-related details a { padding-left: 1.6rem; }
+.pcdm-related details a::after { margin-left: auto; }
 .pcdm-tables:fullscreen {
   display: flex;
   flex-direction: column;
@@ -80,7 +127,9 @@
   box-shadow: 0 2px 6px #0001;
 }
 
-.pcdm-card.active { border: 2px solid var(--accent); }
+.pcdm-card.active { border-color: var(--accent); outline: 1px solid var(--accent); }
+.pcdm-tables .pcdm-card:hover { cursor: pointer; border-color: var(--accent); }
+.pcdm-tables .react-flow__node.dragging .pcdm-card { cursor: grabbing; }
 
 .pcdm-card header {
   padding: 7px 12px;
@@ -91,6 +140,22 @@
 .pcdm-card.active header { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .pcdm-card header a { font-weight: 700; }
 .pcdm-tables .pcdm-card header { white-space: nowrap; }
+/* Keep context readable without letting lines show through a faded card. */
+.pcdm-tables .pcdm-distant:not(:hover, :focus-within) .pcdm-card {
+  box-shadow: none;
+  background: var(--pst-color-surface);
+}
+.pcdm-tables .pcdm-distant:not(:hover, :focus-within) .pcdm-card :is(header, .pcdm-row) {
+  opacity: 0.53;
+}
+.pcdm-tables .react-flow__edge.pcdm-distant:not(:hover, :focus-visible, .selected) {
+  opacity: 0.24;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pcdm-tables :is(.react-flow__edge, .pcdm-row, .pcdm-card header) {
+    transition: opacity 160ms ease;
+  }
+}
 
 /* Keep the field anchors for React Flow, but let the bars and forks meet
    the border instead of drawing a connection dot on top of each symbol. */
@@ -100,6 +165,13 @@
   min-width: 0;
 }
 .pcdm-tables .pcdm-endpoints circle { fill: var(--pst-color-surface); }
+.pcdm-tables .react-flow__edge:is(:hover, :focus-visible, .selected) :is(.react-flow__edge-path, .pcdm-mark) {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.pcdm-tables .react-flow__edges:has(.selected) .react-flow__edge:not(.pcdm-distant, .selected, :hover, :focus-visible) {
+  opacity: 0.45;
+}
 .pcdm-tables .pcdm-field > div { margin-top: 0.4rem; }
 
 .pcdm-explorer small {
@@ -133,13 +205,75 @@
 .pcdm-body aside strong { font-size: 1.1rem; }
 .pcdm-body aside p { margin: 0.5rem 0 1rem; }
 
+.pcdm-tables aside { min-width: 0; padding-top: 0; }
+.pcdm-panel-header, .pcdm-query > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pcdm-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding: 0.8rem 0 0.55rem;
+}
+.pcdm-panel-header [role="group"] {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.pcdm-panel-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pcdm-panel-header button, .pcdm-query button {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.3rem 0.7rem;
+}
+.pcdm-panel-header button[aria-pressed="true"] {
+  color: white;
+  background: var(--cas-navy);
+}
+.pcdm-panel-header button:hover, .pcdm-query button:hover {
+  background: var(--cas-gold);
+  color: var(--cas-navy-dark);
+}
+.pcdm-query {
+  margin: 0.85rem 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+.pcdm-query button { padding: 0.2rem 0.45rem; }
+.pcdm-body .pcdm-query p { margin: 0.25rem 0 0.6rem; }
+.pcdm-query pre {
+  padding: 0.75rem;
+  margin: 0;
+  background: var(--pst-color-surface);
+  color: var(--pst-color-text-base);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.pcdm-query pre, .pcdm-query code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .pcdm-field {
   padding: 0.65rem 0;
   border-top: 1px solid var(--line);
 }
 
 .pcdm-field small { margin-bottom: 0.3rem; }
-
 .pcdm-count {
   display: flex;
   gap: 0.6rem;
@@ -147,6 +281,14 @@
   margin-top: 0.35rem;
 }
 .pcdm-count svg { flex-shrink: 0; }
+.pcdm-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+}
 
 @media (max-width: 800px) {
   .pcdm-tables .pcdm-toolbar { gap: 0.5rem; padding: 0.75rem; }
@@ -155,6 +297,14 @@
   .pcdm-tables:fullscreen .pcdm-body { grid-template-rows: 55% 45%; }
   .pcdm-tables:fullscreen aside { max-height: none; }
   .pcdm-tables .react-flow__minimap { display: none; }
+  .pcdm-related nav > div > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.15rem;
+  }
+  .pcdm-related nav > div > a::after { grid-column: 2; grid-row: 1 / 3; }
+  .pcdm-related a span { margin-left: 0; text-align: left; }
+  .pcdm-related details a { padding-left: 1rem; overflow-wrap: anywhere; }
   .pcdm-body {
     grid-template-columns: 100%;
     grid-template-rows: 340px auto;

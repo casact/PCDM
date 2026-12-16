@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Background, BaseEdge, Controls, getBezierPath, Handle, MiniMap, Position, ReactFlow,
-  useNodesInitialized, useReactFlow, useStore, type Edge, type EdgeProps, type Node, type NodeProps,
+  Background, BaseEdge, ControlButton, Controls, getBezierPath, Handle, MiniMap, Position, ReactFlow,
+  useNodesInitialized, useNodesState, useReactFlow, useStore, type Edge, type EdgeProps, type Node, type NodeProps,
 } from "@xyflow/react";
 import ELK from "elkjs/lib/elk-api";
 import workerUrl from "elkjs/lib/elk-worker.min.js?url";
 import { Endpoint, endLabel } from "./Cardinality";
-import { href, keyRole, type Connection, type Pages, type Schema, type Field } from "./schema";
+import { href, keyRole, neighbors, type subjectGraph, type Connection, type Pages, type Schema, type Field } from "./schema";
 
 // Only table diagrams need the layout worker.
 let elk: InstanceType<typeof ELK> | undefined;
+
+function layoutEngine() {
+  return elk ??= new ELK({ workerUrl });
+}
 
 type TableNode = Node<{
   domain: string;
@@ -24,7 +28,7 @@ function TableCard({ id, data }: NodeProps<TableNode>) {
     <div className={data.active ? "pcdm-card active" : "pcdm-card"} style={{ width: data.width }}>
       <header>
         <small>{data.domain}</small>
-        {data.url ? <a className="nodrag" href={data.url}>{id}</a> : <strong>{id}</strong>}
+        {data.url ? <a className="nodrag" aria-current={data.active || undefined} href={data.url}>{id}</a> : <strong>{id}</strong>}
       </header>
       {data.fields.map((field) => (
         <div className="pcdm-row" key={field.id}>
@@ -85,29 +89,73 @@ function relationshipEdges(links: Connection[]): RelationshipEdge[] {
     const split = links.some(other => other.targetHandle === link.targetHandle
       && other.data.targetEnd !== targetEnd);
     return {
-      ...link, type: "relationship", data: { ...link.data, split },
+      ...link, type: "relationship", selectable: true, ariaRole: "button", data: { ...link.data, split },
       ariaLabel: `${link.sourceHandle} (${endLabel(sourceEnd)}) — ${link.targetHandle} (${endLabel(targetEnd)})`,
     };
   });
 }
 
-// Large hubs such as party have too many neighbors to fit legibly at once.
-// Keep the selected table in view and leave the full overview to Fit view.
-function InitialView({ selected }: { selected: string }) {
+// Frame the immediate connections, keeping a readable scale for large hubs.
+function InitialView({ selected, focus }: { selected: string; focus: Set<string> }) {
   const initialized = useNodesInitialized();
   const width = useStore(s => s.width);
   const height = useStore(s => s.height);
-  const { getNodes, getNodesBounds, setCenter } = useReactFlow();
+  const { getNodes, getEdges, getNodesBounds, setCenter } = useReactFlow();
+  const last = useRef(selected);
   useEffect(() => {
     if (!initialized || !width || !height) return;
-    const all = getNodesBounds(getNodes());
+    const group = getNodesBounds([...focus]);
     const current = getNodesBounds([selected]);
-    const fit = Math.min((width - 48) / all.width, (height - 48) / all.height, 1.1);
-    const box = fit < 0.8 ? current : all;
-    const zoom = Math.min(Math.max(0.8, fit), (width - 24) / current.width, (height - 24) / current.height);
-    setCenter(box.x + box.width / 2, box.y + box.height / 2, { zoom });
-  }, [initialized, width, height, selected, getNodes, getNodesBounds, setCenter]);
-  return null;
+    const all = getNodesBounds(getNodes());
+    const available = width - 64;
+    const fit = (box: typeof group) => Math.min(available / box.width, (height - 64) / box.height);
+    const zoom = Math.min(1, fit(current), Math.max(0.81, fit(all)));
+    // Include another column of connected tables if it will fit at this scale.
+    const columns = new Set(focus);
+    for (const { source, target } of getEdges()) {
+      if (!focus.has(source) && !focus.has(target)) continue;
+      const id = focus.has(source) ? target : source;
+      if (columns.has(id)) continue;
+      const bounds = getNodesBounds([...columns, id]);
+      if (bounds.width * zoom <= available) columns.add(id);
+    }
+    const horizontal = getNodesBounds([...columns]);
+    // For each axis, show the direct neighbors if they fit. Use any spare
+    // space for more of the diagram when the focus is near an outer edge.
+    function center(axis: "x" | "y", size: "width" | "height", available: number) {
+      const radius = available / (2 * zoom);
+      if (all[size] <= radius * 2) return all[axis] + all[size] / 2;
+      const bounds = axis === "x" ? horizontal : group;
+      const box = bounds[size] <= radius * 2 ? bounds : current;
+      const middle = box[axis] + box[size] / 2;
+      const inset = Math.min(radius, box[size] / 2 + radius / 3);
+      return Math.max(all[axis] + inset, Math.min(middle, all[axis] + all[size] - inset));
+    }
+    // Reserve space on the left for the zoom controls.
+    setCenter(center("x", "width", available) - 18 / zoom, center("y", "height", height - 64), {
+      zoom,
+      duration: last.current === selected || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260,
+    });
+    last.current = selected;
+  }, [initialized, width, height, selected, focus, getNodes, getEdges, getNodesBounds, setCenter]);
+  return <Controls showInteractive={false}>
+    <CenterTable bounds={() => getNodesBounds([selected])} />
+  </Controls>;
+}
+
+function CenterTable({ bounds }: { bounds: () => { x: number; y: number; width: number; height: number } }) {
+  const { setCenter } = useReactFlow();
+  const width = useStore(s => s.width);
+  const height = useStore(s => s.height);
+  return <ControlButton title="Center selected table" aria-label="Center selected table" onClick={() => {
+    const box = bounds();
+    setCenter(box.x + box.width / 2, box.y + box.height / 2, {
+      zoom: Math.min(1.1, (width - 24) / box.width, (height - 24) / box.height),
+      duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250,
+    });
+  }}>
+    <i className="fa-solid fa-crosshairs" aria-hidden="true" />
+  </ControlButton>;
 }
 
 interface Props {
@@ -115,18 +163,21 @@ interface Props {
   pages: Pages;
   selected: string;
   showAll: boolean;
-  connections: Connection[];
+  graph: ReturnType<typeof subjectGraph>;
+  selectedEdge?: string;
+  onSelectEdge: (id: string | undefined) => void;
 }
 
-export function Diagram({ schema, pages, selected, showAll, connections }: Props) {
-  const [nodes, setNodes] = useState<TableNode[]>([]);
+export function Diagram({ schema, pages, selected, showAll, graph, selectedEdge, onSelectEdge }: Props) {
+  const [nodes, setNodes, onNodesChange] = useNodesState<TableNode>([]);
   const [failed, setFailed] = useState(false);
-  const [edges] = useState(() => relationshipEdges(connections));
+  const edges = useMemo(() => relationshipEdges(graph.links), [graph]);
+  const focus = useMemo(() => new Set([selected, ...neighbors(graph.links, selected)]), [graph, selected]);
+  const relationship = edges.find(e => e.id === selectedEdge);
 
   useEffect(() => {
-    const ids = new Set([selected, ...edges.flatMap((e) => [e.source, e.target])]);
     const linked = new Set(edges.flatMap((e) => [e.sourceHandle, e.targetHandle]));
-    const children = Array.from(ids, (id) => {
+    const children = Array.from(graph.ids, (id) => {
       const table = schema.tables[id];
       const fields = table.fields.filter((f) => showAll || f.primary_key || linked.has(f.id));
       const width = Math.max(272, 30 + id.length * 9, ...fields.map(f => 64 + f.name.length * 7.5));
@@ -136,15 +187,14 @@ export function Diagram({ schema, pages, selected, showAll, connections }: Props
           width,
           fields,
           domain: schema.domains[table.domain].name,
-          active: id === selected,
+          active: false,
           url: href(table, pages),
         },
       };
     });
 
     let canceled = false;
-    elk ??= new ELK({ workerUrl });
-    elk.layout({
+    layoutEngine().layout({
       id: "diagram",
       layoutOptions: {
         "elk.algorithm": "layered",
@@ -152,28 +202,49 @@ export function Diagram({ schema, pages, selected, showAll, connections }: Props
         "elk.spacing.nodeNode": "36",
       },
       children,
-      edges: edges.map((e) => ({ id: e.id, sources: [e.source], targets: [e.target] })),
+      edges: edges.map(e => ({ id: e.id, sources: [e.source], targets: [e.target] })),
     }).then((layout) => {
       if (!canceled) setNodes(layout.children!.map(({ id, data, x, y }) => ({
         id, data, type: "table", position: { x: x!, y: y! },
       })));
     }).catch(() => setFailed(true));
     return () => { canceled = true; };
-  }, [schema, selected, pages, edges, showAll]);
+  }, [schema, pages, graph, edges, showAll, setNodes]);
 
   if (failed) return <p>Layout unavailable. Follow the field links to explore related tables.</p>;
   if (!nodes.length) return <p role="status">Loading diagram…</p>;
   return (
-    <ReactFlow
-      defaultNodes={nodes} defaultEdges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-      nodesConnectable={false} edgesFocusable={false} elementsSelectable={false}
+    <ReactFlow<TableNode, RelationshipEdge>
+      nodes={nodes.map(node => ({
+        ...node, data: { ...node.data, active: node.id === selected },
+        className: focus.has(node.id) || node.id === relationship?.source || node.id === relationship?.target
+          ? undefined : "pcdm-distant",
+      }))}
+      onNodesChange={onNodesChange}
+      edges={edges.map(edge => ({
+        ...edge, selected: edge.id === selectedEdge,
+        className: edge.source === selected || edge.target === selected ? undefined : "pcdm-distant",
+      }))}
+      nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+      nodesConnectable={false} elementsSelectable={false} deleteKeyCode={null} multiSelectionKeyCode={null}
+      onEdgesChange={changes => {
+        const selection = changes.filter(change => change.type === "select");
+        if (selection.length) onSelectEdge(selection.find(change => change.selected)?.id);
+      }}
+      nodeClickDistance={4} nodeDragThreshold={4}
+      onNodeClick={(event, node) => {
+        onSelectEdge(undefined);
+        // Let the table name keep native link behavior, including opening a new tab.
+        if (event.target instanceof Element && event.target.closest("a")) return;
+        if (node.data.url && node.id !== selected) location.assign(node.data.url);
+      }}
       zoomOnScroll={false} preventScrolling={false} minZoom={0.1}
     >
-      <InitialView selected={selected} />
+      <InitialView selected={selected} focus={focus} />
       <Background />
-      <Controls showInteractive={false} />
-      {nodes.length > 7 && <MiniMap pannable zoomable style={{ width: 120, height: 90 }}
-        nodeColor={node => node.id === selected ? "var(--accent)" : "var(--pst-color-text-muted)"} />}
+      {nodes.length > 7 && <MiniMap pannable zoomable position="top-right"
+        style={{ width: 120, height: 90 }}
+        nodeColor={node => node.id === selected ? "var(--accent)" : focus.has(node.id) ? "var(--pst-color-text-muted)" : "var(--line)"} />}
     </ReactFlow>
   );
 }

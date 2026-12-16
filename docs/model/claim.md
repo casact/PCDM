@@ -4,8 +4,10 @@ html_theme.sidebar_secondary.remove: true
 
 # Claim
 
-Select **claim_coverage** to see how a claim connects to a
-coverage. Follow **policy_coverage_detail** to inspect the dates in the Policy domain.
+With **claim_coverage** selected, follow the lighter lines from **claim**
+to tables such as **claim_folder** and **occurrence**. Select **claim**
+to highlight those connections, or follow **policy_coverage_detail**
+to inspect coverage dates in the Policy domain.
 
 ```{pcdm-diagram}
 :domain: claim
