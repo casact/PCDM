@@ -1,0 +1,160 @@
+.bd-main:has(.pcdm-diagram) .bd-article-container {
+  max-width: none;
+}
+
+.pcdm-explorer {
+  --line: var(--pst-color-border);
+  --accent: var(--pst-color-primary);
+  --paper: var(--pst-color-background);
+  color: var(--pst-color-text-base);
+  font-size: 0.92rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.pcdm-toolbar, .pcdm-toolbar label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.pcdm-toolbar {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+}
+
+.pcdm-toolbar :is(button, select) {
+  color: inherit;
+  background: var(--paper);
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.pcdm-toolbar button:hover { border-color: var(--accent); }
+.pcdm-tables .pcdm-toolbar { justify-content: flex-start; }
+.pcdm-tables .pcdm-toolbar label { margin-right: auto; max-width: 100%; }
+.pcdm-tables .pcdm-toolbar select { max-width: 100%; min-width: 0; }
+.pcdm-tables:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  margin: 0;
+  border-radius: 0;
+}
+.pcdm-tables:fullscreen .pcdm-body { flex: 1; min-height: 0; }
+.pcdm-tables .react-flow__minimap {
+  --xy-minimap-background-color: var(--paper);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.pcdm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 30%);
+  height: var(--diagram-height);
+}
+
+.pcdm-canvas {
+  min-height: 0;
+  background: var(--pst-color-surface);
+}
+
+.pcdm-canvas .react-flow {
+  --xy-edge-stroke: var(--accent);
+  --xy-edge-stroke-width: 2;
+  --xy-handle-background-color: var(--accent);
+  --xy-controls-button-background-color: var(--paper);
+  --xy-controls-button-color: var(--pst-color-text-base);
+}
+
+.pcdm-card {
+  width: 272px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px #0001;
+}
+
+.pcdm-card.active { border: 2px solid var(--accent); }
+
+.pcdm-card header {
+  padding: 7px 12px;
+  height: 60px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pcdm-card.active header { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pcdm-card header a { font-weight: 700; }
+.pcdm-tables .pcdm-card header { white-space: nowrap; }
+
+/* Keep the field anchors for React Flow, but let the bars and forks meet
+   the border instead of drawing a connection dot on top of each symbol. */
+.pcdm-row .react-flow__handle {
+  opacity: 0;
+  width: 2px;
+  min-width: 0;
+}
+.pcdm-tables .pcdm-endpoints circle { fill: var(--pst-color-surface); }
+.pcdm-tables .pcdm-field > div { margin-top: 0.4rem; }
+
+.pcdm-explorer small {
+  display: block;
+  color: var(--pst-color-text-muted);
+  font-size: 0.8rem;
+}
+
+.pcdm-row {
+  position: relative;
+  padding: 0 10px;
+  line-height: 28px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pcdm-row b {
+  display: inline-block;
+  min-width: 23px;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.pcdm-body aside {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+.pcdm-body aside strong { font-size: 1.1rem; }
+.pcdm-body aside p { margin: 0.5rem 0 1rem; }
+
+.pcdm-field {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.pcdm-field small { margin-bottom: 0.3rem; }
+
+@media (max-width: 800px) {
+  .pcdm-tables .pcdm-toolbar { gap: 0.5rem; padding: 0.75rem; }
+  .pcdm-tables .pcdm-toolbar label { width: 100%; flex-wrap: nowrap; }
+  .pcdm-tables .pcdm-toolbar select { flex: 1; }
+  .pcdm-tables:fullscreen .pcdm-body { grid-template-rows: 55% 45%; }
+  .pcdm-tables:fullscreen aside { max-height: none; }
+  .pcdm-tables .react-flow__minimap { display: none; }
+  .pcdm-body {
+    grid-template-columns: 100%;
+    grid-template-rows: 340px auto;
+    height: auto;
+  }
+  .pcdm-body aside {
+    max-height: 400px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
