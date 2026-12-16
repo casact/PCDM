@@ -1,0 +1,47 @@
+default_install_hook_types: [pre-push]
+default_stages: [pre-push]
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        language: unsupported
+        entry: uv run --locked ruff check
+        pass_filenames: false
+        always_run: true
+
+      - id: ruff-format
+        name: Ruff formatting
+        language: unsupported
+        entry: uv run --locked ruff format --check
+        pass_filenames: false
+        always_run: true
+
+      - id: ty
+        name: Python type checking
+        language: unsupported
+        entry: uv run --locked --all-groups --all-extras ty check --error-on-warning
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend
+        name: Explorer tests
+        language: unsupported
+        entry: npm test --prefix docs/frontend
+        files: ^docs/frontend/
+        pass_filenames: false
+
+      - id: pytest
+        name: Python tests and 100% statement and branch coverage
+        language: unsupported
+        entry: |
+          uv run --locked --all-groups --all-extras sh -ec '
+            export COVERAGE_FILE="$VIRTUAL_ENV/.coverage.pre-push"
+            coverage erase
+            coverage run -m pytest
+            coverage combine
+            coverage report
+          '
+        pass_filenames: false
+        always_run: true
