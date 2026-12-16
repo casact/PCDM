@@ -1,6 +1,15 @@
 .venv/
+.pytest_cache/
+.ruff_cache/
+/dist/
+/pcdm.db
 __pycache__/
 docs/_build/
 docs/_static/explorer/
 docs/frontend/node_modules/
 docs/dictionary/
+
+.coverage
+.coverage.*
+/coverage.lcov
+htmlcov/
