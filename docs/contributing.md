@@ -69,7 +69,8 @@ extensions. Install all extras so the tests can exercise each optional driver.
 The suite runs without cloud accounts and combines coverage from the CLI
 subprocesses with the main test run. GitHub Actions uploads the combined LCOV
 report to [Codecov](https://codecov.io/gh/casact/pcdm) on pull requests, pushes
-to `master` and manual runs. The workflow uses GitHub OIDC for authentication.
+to `master` and manual runs. Pull requests use Codecov's public upload format
+with the `owner:branch` label. Pushes and manual runs use GitHub OIDC.
 
 ```sh
 uv sync --locked --all-extras --all-groups
